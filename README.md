@@ -42,6 +42,26 @@ mais de um app.
 - Textos de tooltip e de ação (`toggleTooltip` do drawer, `retryLabel` do erro) vêm do app: o pacote não fixa idioma.
 - Com "reduzir movimento" ligado no sistema, as transições viram corte seco.
 
+## Navegação na 0.1.0-alpha.3
+
+A barra e o rail são flutuantes por padrão. O estilo se escolhe no tema, em um lugar só:
+
+| Estilo | Como escolher |
+|---|---|
+| Sólido, nas cores do tema (padrão): barra em pílula baixa, rail perto das bordas | nada a fazer |
+| Vidro com desfoque | `NavigationTheme(style: NavigationStyle.glass)` |
+| Preso à borda, como antes | `NavigationTheme(style: NavigationStyle.docked)` |
+
+```dart
+AppTheme.light(extensions: const [
+  NavigationTheme(style: NavigationStyle.docked),
+]);
+```
+
+- `AdaptiveNavigationItem.selectedIcon` define o ícone preenchido do destino selecionado.
+- `TopBannerHost` e `TopBannerController` mostram avisos no topo da tela.
+- O custo de quadro do desfoque não foi medido.
+
 ## Consumidores e o que muda na 0.1.0-alpha.2
 
 Conferido em 2026-11-22 rodando os testes de cada consumidor contra esta versão (por `dependency_overrides` local, sem mexer nos repos):
@@ -63,7 +83,7 @@ dependencies:
   pillar_ui:
     git:
       url: https://github.com/samuelalvesg/pillar_ui.git
-      ref: v0.1.0-alpha.2   # tag SemVer (ver CHANGELOG.md); evite `main`, o pubspec.lock do app fixa o commit e fica velho
+      ref: v0.1.0-alpha.3   # tag SemVer (ver CHANGELOG.md); evite `main`, o pubspec.lock do app fixa o commit e fica velho
 ```
 
 ```dart
