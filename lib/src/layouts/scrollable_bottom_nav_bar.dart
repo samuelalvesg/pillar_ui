@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../themes/app_motion.dart';
 import '../widgets/focus_ring.dart';
 import 'navigation_item.dart';
+import 'navigation_style.dart';
 
 /// Permite arrastar com MOUSE pra rolar (achado real, 2026-07-27) - o
 /// `ScrollBehavior` padrão do Flutter só aceita drag por toque/caneta, não
@@ -34,13 +35,22 @@ class ScrollableBottomNavBar extends StatefulWidget {
     required this.currentIndex,
     required this.onIndexChanged,
     this.leading,
+    this.style = NavigationStyle.docked,
+    this.blur = false,
     double? barHeight,
     double? iconPadding,
     double? labelGap,
     double? labelFontSize,
-  }) : barHeight = barHeight ?? _alturaBarraDefault,
-       iconPadding = iconPadding ?? _iconPaddingDefault,
-       labelGap = labelGap ?? _labelGapDefault,
+  }) : barHeight =
+           barHeight ??
+           (style == NavigationStyle.docked
+               ? _alturaBarraDefault
+               : kPillNavBarHeight),
+       iconPadding =
+           iconPadding ??
+           (style == NavigationStyle.docked ? _iconPaddingDefault : 0),
+       labelGap =
+           labelGap ?? (style == NavigationStyle.docked ? _labelGapDefault : 0),
        labelFontSize = labelFontSize ?? _labelFontSizeDefault;
 
   final List<AdaptiveNavigationItem> items;
@@ -51,6 +61,11 @@ class ScrollableBottomNavBar extends StatefulWidget {
   /// da barra ([barHeight]), largura tipo [_larguraItem]. `null`
   /// (default) não muda nada do layout existente.
   final Widget? leading;
+
+  final NavigationStyle style;
+
+  /// Only applies to the floating style.
+  final bool blur;
 
   /// Altura total da barra - default [_alturaBarraDefault]. Reduzir
   /// diminui proporcionalmente o espaço em branco acima do ícone/abaixo
@@ -130,123 +145,156 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
     final theme = Theme.of(context);
     _altura = _alturaEfetiva(context);
 
-    return Material(
-      color: theme.colorScheme.surfaceContainer,
-      elevation: 3,
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: _altura,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final n = widget.items.length;
-              // Largura do `leading` reservada ANTES de dividir entre os
-              // itens (2026-08-14) - senão ele "roubaria" espaço que os
-              // cálculos abaixo assumem ser só dos itens.
-              final larguraLeading = widget.leading != null
-                  ? ScrollableBottomNavBar._larguraItem
-                  : 0.0;
-              final larguraDisponivel = (constraints.maxWidth - larguraLeading)
-                  .clamp(0.0, double.infinity);
-              final larguraPorItem = n == 0
-                  ? larguraDisponivel
-                  : larguraDisponivel / n;
+    return _chrome(
+      theme,
+      SizedBox(
+        height: _altura,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final n = widget.items.length;
+            // Largura do `leading` reservada ANTES de dividir entre os
+            // itens (2026-08-14) - senão ele "roubaria" espaço que os
+            // cálculos abaixo assumem ser só dos itens.
+            final larguraLeading = widget.leading != null
+                ? ScrollableBottomNavBar._larguraItem
+                : 0.0;
+            final larguraDisponivel = (constraints.maxWidth - larguraLeading)
+                .clamp(0.0, double.infinity);
+            final larguraPorItem = n == 0
+                ? larguraDisponivel
+                : larguraDisponivel / n;
 
-              // Cabe tudo com texto - estica preenchendo a tela (achado
-              // real, 2026-07-27: pedido do usuário pra não ficar sempre
-              // no modo compacto/rolável quando sobra espaço de verdade).
-              if (larguraPorItem >= ScrollableBottomNavBar._larguraItem) {
-                return Row(
-                  children: [
-                    if (widget.leading != null) _buildLeading(),
-                    for (var i = 0; i < n; i++)
-                      Expanded(
-                        child: _buildItem(
-                          context,
-                          widget.items[i],
-                          i == widget.currentIndex,
-                          () => widget.onIndexChanged(i),
-                          mostrarTexto: true,
-                        ),
-                      ),
-                  ],
-                );
-              }
-
-              // Não cabe com texto, mas cabe só ícone - tira o texto e
-              // ainda estica preenchendo a tela, sem precisar rolar.
-              if (larguraPorItem >=
-                  ScrollableBottomNavBar._larguraItemSoIcone) {
-                return Row(
-                  children: [
-                    if (widget.leading != null) _buildLeading(),
-                    for (var i = 0; i < n; i++)
-                      Expanded(
-                        child: _buildItem(
-                          context,
-                          widget.items[i],
-                          i == widget.currentIndex,
-                          () => widget.onIndexChanged(i),
-                          mostrarTexto: false,
-                        ),
-                      ),
-                  ],
-                );
-              }
-
-              // Nem ícone-só cabe pra todo mundo - último recurso, rola.
-              // `Listener` captura o scroll da RODA do mouse (vertical por
-              // natureza) e redireciona pro eixo horizontal - achado real
-              // (2026-07-27): `dragDevices`/`ScrollConfiguration` só libera
-              // arrastar clicando, não a rodinha; sem isso a rodinha do
-              // mouse simplesmente não faz nada numa `ListView`/
-              // `SingleChildScrollView` horizontal.
-              // `leading` fica FORA do `SingleChildScrollView` (fixo, não
-              // rola junto com os itens) - `Expanded` só na parte rolável.
+            // Cabe tudo com texto - estica preenchendo a tela (achado
+            // real, 2026-07-27: pedido do usuário pra não ficar sempre
+            // no modo compacto/rolável quando sobra espaço de verdade).
+            // The floating margins must not hide labels at a window width
+            // where the docked bar shows them.
+            final margens = widget.style == NavigationStyle.docked
+                ? 0.0
+                : 2 * (kPillNavBarSideMargin + kPillNavBarInset);
+            if (n > 0 &&
+                (larguraDisponivel + margens) / n >=
+                    ScrollableBottomNavBar._larguraItem) {
               return Row(
                 children: [
                   if (widget.leading != null) _buildLeading(),
-                  Expanded(
-                    child: Listener(
-                      onPointerSignal: (event) {
-                        if (event is! PointerScrollEvent) return;
-                        if (!_scrollController.hasClients) return;
-                        final alvo =
-                            (_scrollController.offset + event.scrollDelta.dy)
-                                .clamp(
-                                  0.0,
-                                  _scrollController.position.maxScrollExtent,
-                                );
-                        _scrollController.jumpTo(alvo);
-                      },
-                      child: ScrollConfiguration(
-                        behavior: _MouseDragScrollBehavior(),
-                        child: SingleChildScrollView(
-                          controller: _scrollController,
-                          scrollDirection: Axis.horizontal,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (var i = 0; i < n; i++)
-                                SizedBox(
-                                  width: ScrollableBottomNavBar._larguraItem,
-                                  child: _buildItem(
-                                    context,
-                                    widget.items[i],
-                                    i == widget.currentIndex,
-                                    () => widget.onIndexChanged(i),
-                                    mostrarTexto: true,
-                                  ),
+                  for (var i = 0; i < n; i++)
+                    Expanded(
+                      child: _buildItem(
+                        context,
+                        widget.items[i],
+                        i == widget.currentIndex,
+                        () => widget.onIndexChanged(i),
+                        mostrarTexto: true,
+                      ),
+                    ),
+                ],
+              );
+            }
+
+            // Não cabe com texto, mas cabe só ícone - tira o texto e
+            // ainda estica preenchendo a tela, sem precisar rolar.
+            if (larguraPorItem >= ScrollableBottomNavBar._larguraItemSoIcone) {
+              return Row(
+                children: [
+                  if (widget.leading != null) _buildLeading(),
+                  for (var i = 0; i < n; i++)
+                    Expanded(
+                      child: _buildItem(
+                        context,
+                        widget.items[i],
+                        i == widget.currentIndex,
+                        () => widget.onIndexChanged(i),
+                        mostrarTexto: false,
+                      ),
+                    ),
+                ],
+              );
+            }
+
+            // Nem ícone-só cabe pra todo mundo - último recurso, rola.
+            // `Listener` captura o scroll da RODA do mouse (vertical por
+            // natureza) e redireciona pro eixo horizontal - achado real
+            // (2026-07-27): `dragDevices`/`ScrollConfiguration` só libera
+            // arrastar clicando, não a rodinha; sem isso a rodinha do
+            // mouse simplesmente não faz nada numa `ListView`/
+            // `SingleChildScrollView` horizontal.
+            // `leading` fica FORA do `SingleChildScrollView` (fixo, não
+            // rola junto com os itens) - `Expanded` só na parte rolável.
+            return Row(
+              children: [
+                if (widget.leading != null) _buildLeading(),
+                Expanded(
+                  child: Listener(
+                    onPointerSignal: (event) {
+                      if (event is! PointerScrollEvent) return;
+                      if (!_scrollController.hasClients) return;
+                      final alvo =
+                          (_scrollController.offset + event.scrollDelta.dy)
+                              .clamp(
+                                0.0,
+                                _scrollController.position.maxScrollExtent,
+                              );
+                      _scrollController.jumpTo(alvo);
+                    },
+                    child: ScrollConfiguration(
+                      behavior: _MouseDragScrollBehavior(),
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            for (var i = 0; i < n; i++)
+                              SizedBox(
+                                width: ScrollableBottomNavBar._larguraItem,
+                                child: _buildItem(
+                                  context,
+                                  widget.items[i],
+                                  i == widget.currentIndex,
+                                  () => widget.onIndexChanged(i),
+                                  mostrarTexto: true,
                                 ),
-                            ],
-                          ),
+                              ),
+                          ],
                         ),
                       ),
                     ),
                   ),
-                ],
-              );
-            },
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _chrome(ThemeData theme, Widget child) {
+    if (widget.style == NavigationStyle.docked) {
+      return Material(
+        color: theme.colorScheme.surfaceContainer,
+        elevation: 3,
+        child: SafeArea(top: false, child: child),
+      );
+    }
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          kPillNavBarSideMargin,
+          0,
+          kPillNavBarSideMargin,
+          kPillNavBarBottomMargin,
+        ),
+        child: FloatingNavSurface(
+          blur: widget.blur,
+          glass: widget.style == NavigationStyle.glass,
+          // Half the height or more: the ends are round.
+          borderRadius: const BorderRadius.all(Radius.circular(999)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: kPillNavBarInset),
+            child: child,
           ),
         ),
       ),
@@ -267,7 +315,22 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
     required bool mostrarTexto,
   }) {
     final theme = Theme.of(context);
-    final corConteudo = navItemColor(theme.colorScheme, selecionado);
+    // `theme` is the app's: this context is above the floating surface.
+    final vidro = widget.style == NavigationStyle.glass
+        ? GlassNavColors.of(context)
+        : null;
+    final flutuante = widget.style != NavigationStyle.docked;
+    final destaque = flutuante
+        ? vidro?.accent ?? floatingNavAccent(theme.colorScheme)
+        : null;
+    final inativo =
+        vidro?.inactive ??
+        (flutuante
+            ? theme.colorScheme.onSurfaceVariant
+            : navItemColor(theme.colorScheme, false));
+    final corConteudo = selecionado
+        ? destaque ?? navItemColor(theme.colorScheme, true)
+        : inativo;
 
     // Sem `width` fixo aqui - quem chama decide: `Expanded` (modo
     // esticado, cabe tudo) preenche o espaço disponível sozinho; modo
@@ -289,7 +352,12 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
                 horizontal: 16,
                 vertical: widget.iconPadding,
               ),
-              child: navItemIcon(item, cor: cor),
+              child: destaque != null && selecionado
+                  ? GlassNavGlow(
+                      color: destaque,
+                      child: navItemIcon(item, cor: cor, selected: true),
+                    )
+                  : navItemIcon(item, cor: cor, selected: selecionado),
             ),
             if (mostrarTexto) ...[
               SizedBox(height: widget.labelGap),

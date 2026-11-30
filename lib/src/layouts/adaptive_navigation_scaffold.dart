@@ -5,6 +5,7 @@ import 'navigation_breakpoints.dart';
 import 'navigation_chrome.dart';
 import 'navigation_item.dart';
 import 'navigation_shortcuts.dart';
+import 'navigation_style.dart';
 import 'scrollable_bottom_nav_bar.dart';
 
 class AdaptiveNavigationScaffold extends StatelessWidget {
@@ -97,6 +98,9 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
   /// with a header that hides). Ignored when the rail is showing.
   final bool bottomBarVisible;
 
+  /// Docked or floating bar and rail; `null` follows [NavigationTheme].
+  final NavigationStyle? navStyle;
+
   const AdaptiveNavigationScaffold({
     super.key,
     required this.items,
@@ -120,6 +124,7 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
     this.enableKeyboardShortcuts = true,
     this.shortcutModifier = NavigationShortcutModifier.alt,
     this.bottomBarVisible = true,
+    this.navStyle,
   });
 
   /// Compartilhado entre paisagem/retrato (antes duplicado, 1 `AppBar`
@@ -159,6 +164,13 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
     final highlight = highlightIndex ?? currentIndex;
     final dur = AppMotion.duration(context, AppMotion.long);
 
+    final navTheme = NavigationTheme.of(context);
+    final style = navStyle ?? navTheme.style;
+    // The glass needs the content behind it to have something to blur.
+    final blur =
+        style == NavigationStyle.glass ||
+        (style == NavigationStyle.floating && navTheme.blur);
+
     return NavLayout(
       breakpoint: railBreakpoint,
       builder: (context, showRail) => NavShortcuts(
@@ -168,11 +180,13 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
         itemCount: items.length,
         onIndexChanged: onIndexChanged,
         child: Scaffold(
+          extendBody: blur,
           appBar: _buildAppBar(),
           body: NavBody(
             showRail: showRail,
             duration: dur,
             rail: NavRail(
+              style: style,
               items: items,
               selectedIndex: highlight,
               onSelected: onIndexChanged,
@@ -189,6 +203,8 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
             visible: bottomBarVisible,
             duration: dur,
             bar: ScrollableBottomNavBar(
+              blur: navTheme.blur,
+              style: style,
               items: items,
               currentIndex: highlight,
               onIndexChanged: onIndexChanged,

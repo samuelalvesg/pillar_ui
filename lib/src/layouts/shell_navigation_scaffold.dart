@@ -5,6 +5,7 @@ import 'navigation_breakpoints.dart';
 import 'navigation_chrome.dart';
 import 'navigation_item.dart';
 import 'navigation_shortcuts.dart';
+import 'navigation_style.dart';
 import 'scrollable_bottom_nav_bar.dart';
 
 /// Shell de Navegação diretamente integrada ao GoRouter StatefulShellRoute.
@@ -43,6 +44,9 @@ class ShellNavigationScaffold extends StatelessWidget {
   /// with a header that hides). Ignored when the rail is showing.
   final bool bottomBarVisible;
 
+  /// Docked or floating bar and rail; `null` follows [NavigationTheme].
+  final NavigationStyle? navStyle;
+
   const ShellNavigationScaffold({
     super.key,
     required this.navigationShell,
@@ -60,6 +64,7 @@ class ShellNavigationScaffold extends StatelessWidget {
     this.enableKeyboardShortcuts = true,
     this.shortcutModifier = NavigationShortcutModifier.alt,
     this.bottomBarVisible = true,
+    this.navStyle,
   });
 
   @override
@@ -68,6 +73,13 @@ class ShellNavigationScaffold extends StatelessWidget {
 
     // `navigationShell` (the router's navigator) is mounted once, always:
     // only the chrome around it animates. See [NavBody].
+    final navTheme = NavigationTheme.of(context);
+    final style = navStyle ?? navTheme.style;
+    // The glass needs the content behind it to have something to blur.
+    final blur =
+        style == NavigationStyle.glass ||
+        (style == NavigationStyle.floating && navTheme.blur);
+
     return NavLayout(
       breakpoint: railBreakpoint,
       builder: (context, showRail) => NavShortcuts(
@@ -77,10 +89,12 @@ class ShellNavigationScaffold extends StatelessWidget {
         itemCount: items.length,
         onIndexChanged: onIndexChanged,
         child: Scaffold(
+          extendBody: blur,
           body: NavBody(
             showRail: showRail,
             duration: dur,
             rail: NavRail(
+              style: style,
               items: items,
               selectedIndex: currentIndex,
               onSelected: onIndexChanged,
@@ -96,6 +110,8 @@ class ShellNavigationScaffold extends StatelessWidget {
             visible: bottomBarVisible,
             duration: dur,
             bar: ScrollableBottomNavBar(
+              blur: navTheme.blur,
+              style: style,
               items: items,
               currentIndex: currentIndex,
               onIndexChanged: onIndexChanged,

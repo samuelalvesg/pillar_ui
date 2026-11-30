@@ -1,3 +1,21 @@
+## 0.1.0-alpha.3
+
+**Visible behaviour change**
+
+* The bar and the rail are **floating** by default; register `NavigationTheme(style: NavigationStyle.docked)` to keep them attached.
+* The floating bar is a low pill (56 dp, round ends, label right under the icon), solid, in the colours of the theme.
+* The floating rail sits 6 dp from the window edges, with 16 dp corners.
+* The selected destination of the floating bar and rail takes the brand colour, a filled icon when given and a soft glow.
+* The docked rail uses `colorScheme.surfaceContainer`, the same surface as the bottom bar, with no dividing line.
+
+**New (additive)**
+
+* `NavigationStyle.glass`: the same shape as a glass with blur; optional. `GlassNavTone.dark` (default) or `adaptive`, light in the light theme.
+* `FloatingNavSurface` and `GlassNavGlow` are exported, for an app's own bars to match.
+* `NavigationTheme` theme extension: one place to choose the style, the blur and the glass tone.
+* `AdaptiveNavigationItem.selectedIcon`: a second icon, usually the filled one, for the selected destination.
+* `TopBannerController` and `TopBannerHost`: notices that slide down from the top, one at a time, with tones and an optional action; `transient` results replace each other without dropping queued notices.
+
 ## 0.1.0-alpha.2
 
 Revisão de UI/UX e acessibilidade (`docs/ui-ux-review.md`).

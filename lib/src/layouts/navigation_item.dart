@@ -42,14 +42,24 @@ class AdaptiveNavigationItem {
     required this.label,
     required this.screen,
     this.badgeCount = 0,
+    this.selectedIcon,
   });
+
+  /// Shown while the destination is selected, usually the filled form of an
+  /// outlined [icon]. `null` keeps [icon] in both states.
+  final IconData? selectedIcon;
 }
 
 /// Ícone do item com o badge de [AdaptiveNavigationItem.badgeCount] quando
 /// > 0 - o MESMO nas 3 formas da barra (rail do layout largo, rail da
 /// paisagem e barra inferior), para o contador não sumir ao girar a tela.
-Widget navItemIcon(AdaptiveNavigationItem item, {Color? cor}) {
-  final icone = Icon(item.icon, color: cor);
+Widget navItemIcon(
+  AdaptiveNavigationItem item, {
+  Color? cor,
+  bool selected = false,
+}) {
+  final data = selected ? item.selectedIcon ?? item.icon : item.icon;
+  final icone = Icon(data, color: cor);
   if (item.badgeCount <= 0) return icone;
   return Badge.count(count: item.badgeCount, child: icone);
 }
