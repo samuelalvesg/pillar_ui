@@ -1,3 +1,19 @@
+## 0.1.0-alpha.3
+
+**Visible behaviour change**
+
+* The bar and the rail are **floating** by default; register `NavigationTheme(style: NavigationStyle.docked)` to keep them attached.
+* The navigation rail uses `colorScheme.surfaceContainer`, the same surface as the bottom bar.
+* The dividing line between the rail and the content is gone.
+
+**New (additive, prototype)**
+
+* `navStyle` on both scaffolds chooses between `docked` and `floating`. 
+* `AdaptiveNavigationItem.selectedIcon`: a second icon, usually the filled one, for the selected destination.
+* `NavigationTheme` theme extension: one place to switch docked/floating (and `blur`, off by default) for every scaffold.
+* `TopBannerController` and `TopBannerHost`: notices that slide down from the top, one at a time, closed by tap, swipe up or button.
+* Top banner: tones, an optional action, and `transient` results that replace each other without dropping queued notices.
+
 ## 0.1.0-alpha.2
 
 Revisão de UI/UX e acessibilidade (`docs/ui-ux-review.md`).

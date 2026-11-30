@@ -36,5 +36,8 @@ export './src/layouts/navigation_breakpoints.dart' show kDefaultRailBreakpoint;
 export './src/layouts/navigation_item.dart'
     show AdaptiveNavigationItem, estiloRotuloDoRail, kNavLabelFontSizeDefault;
 export './src/layouts/navigation_shortcuts.dart' show NavigationShortcutModifier;
+export './src/layouts/navigation_style.dart'
+    show NavigationStyle, NavigationTheme, kBlurredNavOpacity;
+export './src/widgets/top_banner.dart';
 export './src/layouts/scrollable_bottom_nav_bar.dart' show ScrollableBottomNavBar;
 export './src/layouts/shell_navigation_scaffold.dart';
