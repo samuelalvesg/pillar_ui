@@ -11,6 +11,7 @@
 **New (additive)**
 
 * `NavigationStyle.glass`: the same shape as a glass with blur; optional. `GlassNavTone.dark` (default) or `adaptive`, light in the light theme.
+* `FloatingNavSurface` and `GlassNavGlow` are exported, for an app's own bars to match.
 * `NavigationTheme` theme extension: one place to choose the style, the blur and the glass tone.
 * `AdaptiveNavigationItem.selectedIcon`: a second icon, usually the filled one, for the selected destination.
 * `TopBannerController` and `TopBannerHost`: notices that slide down from the top, one at a time, with tones and an optional action; `transient` results replace each other without dropping queued notices.

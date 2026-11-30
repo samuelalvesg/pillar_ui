@@ -39,6 +39,8 @@ export './src/layouts/navigation_shortcuts.dart'
     show NavigationShortcutModifier;
 export './src/layouts/navigation_style.dart'
     show
+        FloatingNavSurface,
+        GlassNavGlow,
         NavigationStyle,
         NavigationTheme,
         floatingNavAccent,
