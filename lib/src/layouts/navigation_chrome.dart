@@ -73,13 +73,18 @@ class NavRail extends StatelessWidget {
 
   Widget _rail(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final accent = style == NavigationStyle.glass
-        ? glassNavAccent(scheme)
+    final glass = style == NavigationStyle.glass
+        ? GlassNavColors.of(context)
         : null;
+    final accent = style == NavigationStyle.docked
+        ? null
+        : glass?.accent ?? floatingNavAccent(scheme);
     final active = accent ?? navItemColor(scheme, true);
-    final inactive = accent == null
-        ? navItemColor(scheme, false)
-        : kGlassNavInactive;
+    final inactive =
+        glass?.inactive ??
+        (accent == null
+            ? navItemColor(scheme, false)
+            : scheme.onSurfaceVariant);
     final extended = showExtendedNavRail(context, extendedBreakpoint);
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(

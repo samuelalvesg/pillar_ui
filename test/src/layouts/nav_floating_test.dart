@@ -42,7 +42,7 @@ void main() {
     expect(bar.bottom, 800);
   });
 
-  testWidgets('floating bar keeps a margin, labels and tap targets', (
+  testWidgets('floating bar is a low pill with labels and tap targets', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
@@ -56,13 +56,14 @@ void main() {
     final surface = find.descendant(
       of: find.byType(ScrollableBottomNavBar),
       matching: find.byWidgetPredicate(
-        (w) => w is Material && w.borderRadius != null && w.elevation == 3,
+        (w) => w is Material && w.shape != null && w.elevation == 3,
       ),
     );
     final rect = tester.getRect(surface);
-    expect(rect.left, 12);
-    expect(rect.right, 388);
-    expect(rect.bottom, 788);
+    expect(rect.left, kPillNavBarSideMargin);
+    expect(rect.right, 400 - kPillNavBarSideMargin);
+    expect(rect.bottom, 800 - kPillNavBarBottomMargin);
+    expect(rect.height, kPillNavBarHeight);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
 

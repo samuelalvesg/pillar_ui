@@ -3,17 +3,16 @@
 **Visible behaviour change**
 
 * The bar and the rail are **floating** by default; register `NavigationTheme(style: NavigationStyle.docked)` to keep them attached.
-* The navigation rail uses `colorScheme.surfaceContainer`, the same surface as the bottom bar.
-* The dividing line between the rail and the content is gone.
+* The floating bar is a low pill (56 dp, round ends, label right under the icon), solid, in the colours of the theme.
+* The selected destination of the floating bar and rail takes the brand colour, a filled icon when given and a soft glow.
+* The docked rail uses `colorScheme.surfaceContainer`, the same surface as the bottom bar, with no dividing line.
 
-**New (additive, prototype)**
+**New (additive)**
 
-* `navStyle` on both scaffolds chooses between `docked` and `floating`. 
+* `NavigationStyle.glass`: the same shape as a glass with blur; optional. `GlassNavTone.dark` (default) or `adaptive`, light in the light theme.
+* `NavigationTheme` theme extension: one place to choose the style, the blur and the glass tone.
 * `AdaptiveNavigationItem.selectedIcon`: a second icon, usually the filled one, for the selected destination.
-* `NavigationStyle.glass` (for testing, not the default): floating dark glass at 72% with blur, labels, a glow and the brand colour on the selected destination. The glass bar is a low pill (56 dp) with the label close to the icon.
-* `NavigationTheme` theme extension: one place to switch docked/floating (and `blur`, off by default) for every scaffold.
-* `TopBannerController` and `TopBannerHost`: notices that slide down from the top, one at a time, closed by tap, swipe up or button.
-* Top banner: tones, an optional action, and `transient` results that replace each other without dropping queued notices.
+* `TopBannerController` and `TopBannerHost`: notices that slide down from the top, one at a time, with tones and an optional action; `transient` results replace each other without dropping queued notices.
 
 ## 0.1.0-alpha.2
 

@@ -43,14 +43,14 @@ class ScrollableBottomNavBar extends StatefulWidget {
     double? labelFontSize,
   }) : barHeight =
            barHeight ??
-           (style == NavigationStyle.glass
-               ? kGlassNavBarHeight
-               : _alturaBarraDefault),
+           (style == NavigationStyle.docked
+               ? _alturaBarraDefault
+               : kPillNavBarHeight),
        iconPadding =
            iconPadding ??
-           (style == NavigationStyle.glass ? 0 : _iconPaddingDefault),
+           (style == NavigationStyle.docked ? _iconPaddingDefault : 0),
        labelGap =
-           labelGap ?? (style == NavigationStyle.glass ? 0 : _labelGapDefault),
+           labelGap ?? (style == NavigationStyle.docked ? _labelGapDefault : 0),
        labelFontSize = labelFontSize ?? _labelFontSizeDefault;
 
   final List<AdaptiveNavigationItem> items;
@@ -169,12 +169,9 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
             // no modo compacto/rolável quando sobra espaço de verdade).
             // The floating margins must not hide labels at a window width
             // where the docked bar shows them.
-            final margens = switch (widget.style) {
-              NavigationStyle.docked => 0.0,
-              NavigationStyle.floating => 2 * kFloatingNavMargin,
-              NavigationStyle.glass =>
-                2 * (kGlassNavBarSideMargin + kGlassNavBarInset),
-            };
+            final margens = widget.style == NavigationStyle.docked
+                ? 0.0
+                : 2 * (kPillNavBarSideMargin + kPillNavBarInset);
             if (n > 0 &&
                 (larguraDisponivel + margens) / n >=
                     ScrollableBottomNavBar._larguraItem) {
@@ -281,28 +278,24 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
         child: SafeArea(top: false, child: child),
       );
     }
-    final glass = widget.style == NavigationStyle.glass;
-    final side = glass ? kGlassNavBarSideMargin : kFloatingNavMargin;
-    final bottom = glass ? kGlassNavBarBottomMargin : kFloatingNavMargin;
     return SafeArea(
       top: false,
       child: Padding(
-        padding: EdgeInsets.fromLTRB(side, 0, side, bottom),
+        padding: const EdgeInsets.fromLTRB(
+          kPillNavBarSideMargin,
+          0,
+          kPillNavBarSideMargin,
+          kPillNavBarBottomMargin,
+        ),
         child: FloatingNavSurface(
           blur: widget.blur,
-          glass: glass,
+          glass: widget.style == NavigationStyle.glass,
           // Half the height or more: the ends are round.
-          borderRadius: glass
-              ? const BorderRadius.all(Radius.circular(999))
-              : FloatingNavSurface.radius,
-          child: glass
-              ? Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: kGlassNavBarInset,
-                  ),
-                  child: child,
-                )
-              : child,
+          borderRadius: const BorderRadius.all(Radius.circular(999)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: kPillNavBarInset),
+            child: child,
+          ),
         ),
       ),
     );
@@ -322,12 +315,22 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
     required bool mostrarTexto,
   }) {
     final theme = Theme.of(context);
-    // `theme` is the app's: this context is above the glass surface.
-    final vidro = widget.style == NavigationStyle.glass;
-    final destaque = vidro ? glassNavAccent(theme.colorScheme) : null;
-    final corConteudo = destaque == null
-        ? navItemColor(theme.colorScheme, selecionado)
-        : (selecionado ? destaque : kGlassNavInactive);
+    // `theme` is the app's: this context is above the floating surface.
+    final vidro = widget.style == NavigationStyle.glass
+        ? GlassNavColors.of(context)
+        : null;
+    final flutuante = widget.style != NavigationStyle.docked;
+    final destaque = flutuante
+        ? vidro?.accent ?? floatingNavAccent(theme.colorScheme)
+        : null;
+    final inativo =
+        vidro?.inactive ??
+        (flutuante
+            ? theme.colorScheme.onSurfaceVariant
+            : navItemColor(theme.colorScheme, false));
+    final corConteudo = selecionado
+        ? destaque ?? navItemColor(theme.colorScheme, true)
+        : inativo;
 
     // Sem `width` fixo aqui - quem chama decide: `Expanded` (modo
     // esticado, cabe tudo) preenche o espaço disponível sozinho; modo

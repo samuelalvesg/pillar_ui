@@ -41,9 +41,15 @@ export './src/layouts/navigation_style.dart'
     show
         NavigationStyle,
         NavigationTheme,
+        floatingNavAccent,
         glassNavAccent,
         kBlurredNavOpacity,
-        kGlassNavBarHeight,
+        GlassNavColors,
+        GlassNavTone,
+        kPillNavBarBottomMargin,
+        kPillNavBarHeight,
+        kPillNavBarSideMargin,
+        kLightGlassNavOpacity,
         kGlassNavInactive,
         kGlassNavOpacity;
 export './src/widgets/top_banner.dart';

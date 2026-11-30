@@ -82,7 +82,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final surface = tester.getRect(find.byType(BackdropFilter));
-    expect(surface.height, kGlassNavBarHeight);
+    expect(surface.height, kPillNavBarHeight);
     expect(surface.left, 20);
     expect(800 - surface.bottom, 16);
     final icon = tester.getRect(find.byIcon(Icons.home));
@@ -93,7 +93,7 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('the floating bar keeps its height', (tester) async {
+  testWidgets('the docked bar keeps its height', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -101,7 +101,7 @@ void main() {
             items: items,
             currentIndex: 0,
             onIndexChanged: (_) {},
-            style: NavigationStyle.floating,
+            style: NavigationStyle.docked,
           ),
         ),
       ),
@@ -137,6 +137,84 @@ void main() {
           ]) {
             expect(_contrast(colour, surface), greaterThanOrEqualTo(4.5));
           }
+        }
+      }
+    });
+  }
+
+  for (final seed in [
+    AppColors.primary,
+    Colors.teal,
+    Colors.red,
+    Colors.amber,
+    Colors.indigo,
+  ]) {
+    for (final tone in GlassNavTone.values) {
+      testWidgets('$tone glass keeps 4.5:1 over any content (seed $seed)', (
+        tester,
+      ) async {
+        for (final base in [
+          AppTheme.light(
+            seedColor: seed,
+            extensions: [NavigationTheme(glassTone: tone)],
+          ),
+          AppTheme.dark(
+            seedColor: seed,
+            extensions: [NavigationTheme(glassTone: tone)],
+          ),
+        ]) {
+          late GlassNavColors colors;
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: base,
+              home: Builder(
+                builder: (context) {
+                  colors = GlassNavColors.of(context);
+                  return const SizedBox();
+                },
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final light =
+              tone == GlassNavTone.adaptive &&
+              base.brightness == Brightness.light;
+          expect(colors.surface.computeLuminance() > 0.5, light);
+          for (final content in [Colors.black, Colors.white]) {
+            final surface = Color.alphaBlend(colors.surface, content);
+            for (final colour in [
+              colors.accent,
+              Color.alphaBlend(colors.inactive, surface),
+            ]) {
+              expect(_contrast(colour, surface), greaterThanOrEqualTo(4.5));
+            }
+          }
+        }
+      });
+    }
+  }
+
+  for (final seed in [
+    AppColors.primary,
+    Colors.teal,
+    Colors.red,
+    Colors.amber,
+    Colors.indigo,
+  ]) {
+    test('solid floating colours keep 4.5:1 (seed $seed)', () {
+      for (final theme in [
+        AppTheme.light(seedColor: seed),
+        AppTheme.dark(seedColor: seed),
+      ]) {
+        final scheme = theme.colorScheme;
+        for (final colour in [
+          floatingNavAccent(scheme),
+          scheme.onSurfaceVariant,
+        ]) {
+          expect(
+            _contrast(colour, scheme.surfaceContainer),
+            greaterThanOrEqualTo(4.5),
+          );
         }
       }
     });
