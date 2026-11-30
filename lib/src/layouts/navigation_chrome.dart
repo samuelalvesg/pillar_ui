@@ -63,13 +63,23 @@ class NavRail extends StatelessWidget {
           0,
           kFloatingNavMargin,
         ),
-        child: FloatingNavSurface(child: _rail(context)),
+        child: FloatingNavSurface(
+          glass: style == NavigationStyle.glass,
+          child: _rail(context),
+        ),
       ),
     );
   }
 
   Widget _rail(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final accent = style == NavigationStyle.glass
+        ? glassNavAccent(scheme)
+        : null;
+    final active = accent ?? navItemColor(scheme, true);
+    final inactive = accent == null
+        ? navItemColor(scheme, false)
+        : kGlassNavInactive;
     final extended = showExtendedNavRail(context, extendedBreakpoint);
     return LayoutBuilder(
       builder: (context, constraints) => SingleChildScrollView(
@@ -97,18 +107,10 @@ class NavRail extends StatelessWidget {
                   ? NavigationRailLabelType.none
                   : NavigationRailLabelType.all,
               useIndicator: false,
-              selectedIconTheme: IconThemeData(
-                color: navItemColor(scheme, true),
-              ),
-              unselectedIconTheme: IconThemeData(
-                color: navItemColor(scheme, false),
-              ),
-              selectedLabelTextStyle: TextStyle(
-                color: navItemColor(scheme, true),
-              ),
-              unselectedLabelTextStyle: TextStyle(
-                color: navItemColor(scheme, false),
-              ),
+              selectedIconTheme: IconThemeData(color: active),
+              unselectedIconTheme: IconThemeData(color: inactive),
+              selectedLabelTextStyle: TextStyle(color: active),
+              unselectedLabelTextStyle: TextStyle(color: inactive),
               destinations: [
                 for (final item in items)
                   NavigationRailDestination(
@@ -118,7 +120,12 @@ class NavRail extends StatelessWidget {
                     ),
                     selectedIcon: Tooltip(
                       message: item.label,
-                      child: navItemIcon(item, selected: true),
+                      child: accent == null
+                          ? navItemIcon(item, selected: true)
+                          : GlassNavGlow(
+                              color: accent,
+                              child: navItemIcon(item, selected: true),
+                            ),
                     ),
                     label: _label(item.label),
                   ),

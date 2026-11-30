@@ -41,9 +41,16 @@ class ScrollableBottomNavBar extends StatefulWidget {
     double? iconPadding,
     double? labelGap,
     double? labelFontSize,
-  }) : barHeight = barHeight ?? _alturaBarraDefault,
-       iconPadding = iconPadding ?? _iconPaddingDefault,
-       labelGap = labelGap ?? _labelGapDefault,
+  }) : barHeight =
+           barHeight ??
+           (style == NavigationStyle.glass
+               ? kGlassNavBarHeight
+               : _alturaBarraDefault),
+       iconPadding =
+           iconPadding ??
+           (style == NavigationStyle.glass ? 0 : _iconPaddingDefault),
+       labelGap =
+           labelGap ?? (style == NavigationStyle.glass ? 0 : _labelGapDefault),
        labelFontSize = labelFontSize ?? _labelFontSizeDefault;
 
   final List<AdaptiveNavigationItem> items;
@@ -162,9 +169,12 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
             // no modo compacto/rolável quando sobra espaço de verdade).
             // The floating margins must not hide labels at a window width
             // where the docked bar shows them.
-            final margens = widget.style == NavigationStyle.floating
-                ? 2 * kFloatingNavMargin
-                : 0.0;
+            final margens = switch (widget.style) {
+              NavigationStyle.docked => 0.0,
+              NavigationStyle.floating => 2 * kFloatingNavMargin,
+              NavigationStyle.glass =>
+                2 * (kGlassNavBarSideMargin + kGlassNavBarInset),
+            };
             if (n > 0 &&
                 (larguraDisponivel + margens) / n >=
                     ScrollableBottomNavBar._larguraItem) {
@@ -271,16 +281,29 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
         child: SafeArea(top: false, child: child),
       );
     }
+    final glass = widget.style == NavigationStyle.glass;
+    final side = glass ? kGlassNavBarSideMargin : kFloatingNavMargin;
+    final bottom = glass ? kGlassNavBarBottomMargin : kFloatingNavMargin;
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          kFloatingNavMargin,
-          0,
-          kFloatingNavMargin,
-          kFloatingNavMargin,
+        padding: EdgeInsets.fromLTRB(side, 0, side, bottom),
+        child: FloatingNavSurface(
+          blur: widget.blur,
+          glass: glass,
+          // Half the height or more: the ends are round.
+          borderRadius: glass
+              ? const BorderRadius.all(Radius.circular(999))
+              : FloatingNavSurface.radius,
+          child: glass
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: kGlassNavBarInset,
+                  ),
+                  child: child,
+                )
+              : child,
         ),
-        child: FloatingNavSurface(blur: widget.blur, child: child),
       ),
     );
   }
@@ -299,7 +322,12 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
     required bool mostrarTexto,
   }) {
     final theme = Theme.of(context);
-    final corConteudo = navItemColor(theme.colorScheme, selecionado);
+    // `theme` is the app's: this context is above the glass surface.
+    final vidro = widget.style == NavigationStyle.glass;
+    final destaque = vidro ? glassNavAccent(theme.colorScheme) : null;
+    final corConteudo = destaque == null
+        ? navItemColor(theme.colorScheme, selecionado)
+        : (selecionado ? destaque : kGlassNavInactive);
 
     // Sem `width` fixo aqui - quem chama decide: `Expanded` (modo
     // esticado, cabe tudo) preenche o espaço disponível sozinho; modo
@@ -321,7 +349,12 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
                 horizontal: 16,
                 vertical: widget.iconPadding,
               ),
-              child: navItemIcon(item, cor: cor, selected: selecionado),
+              child: destaque != null && selecionado
+                  ? GlassNavGlow(
+                      color: destaque,
+                      child: navItemIcon(item, cor: cor, selected: true),
+                    )
+                  : navItemIcon(item, cor: cor, selected: selecionado),
             ),
             if (mostrarTexto) ...[
               SizedBox(height: widget.labelGap),

@@ -166,7 +166,10 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
 
     final navTheme = NavigationTheme.of(context);
     final style = navStyle ?? navTheme.style;
-    final blur = style == NavigationStyle.floating && navTheme.blur;
+    // The glass needs the content behind it to have something to blur.
+    final blur =
+        style == NavigationStyle.glass ||
+        (style == NavigationStyle.floating && navTheme.blur);
 
     return NavLayout(
       breakpoint: railBreakpoint,

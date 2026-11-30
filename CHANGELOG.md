@@ -10,6 +10,7 @@
 
 * `navStyle` on both scaffolds chooses between `docked` and `floating`. 
 * `AdaptiveNavigationItem.selectedIcon`: a second icon, usually the filled one, for the selected destination.
+* `NavigationStyle.glass` (for testing, not the default): floating dark glass at 72% with blur, labels, a glow and the brand colour on the selected destination. The glass bar is a low pill (56 dp) with the label close to the icon.
 * `NavigationTheme` theme extension: one place to switch docked/floating (and `blur`, off by default) for every scaffold.
 * `TopBannerController` and `TopBannerHost`: notices that slide down from the top, one at a time, closed by tap, swipe up or button.
 * Top banner: tones, an optional action, and `transient` results that replace each other without dropping queued notices.
