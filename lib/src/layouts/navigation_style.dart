@@ -174,6 +174,18 @@ class NavigationTheme extends ThemeExtension<NavigationTheme> {
 /// Margin around a floating bar or rail.
 const kFloatingNavMargin = 12.0;
 
+/// Space beside a floating rail for its shadow.
+const kFloatingNavShadowRoom = 8.0;
+
+/// The floating rail sits close to the window edges, with softer corners than
+/// the pill bar.
+const kFloatingRailMargin = 6.0;
+const kFloatingRailRadius = BorderRadius.all(Radius.circular(16));
+
+/// Space inside the floating rail, above and below the items, for the glow of
+/// the selected one.
+const kFloatingRailInset = 8.0;
+
 /// Opacity of the blurred surface: high enough for the inactive labels to keep
 /// 4.5:1 whatever passes behind.
 const kBlurredNavOpacity = 0.92;

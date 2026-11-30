@@ -4,6 +4,7 @@
 
 * The bar and the rail are **floating** by default; register `NavigationTheme(style: NavigationStyle.docked)` to keep them attached.
 * The floating bar is a low pill (56 dp, round ends, label right under the icon), solid, in the colours of the theme.
+* The floating rail sits 6 dp from the window edges, with 16 dp corners.
 * The selected destination of the floating bar and rail takes the brand colour, a filled icon when given and a soft glow.
 * The docked rail uses `colorScheme.surfaceContainer`, the same surface as the bottom bar, with no dividing line.
 

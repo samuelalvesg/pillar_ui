@@ -57,15 +57,21 @@ class NavRail extends StatelessWidget {
     return SafeArea(
       right: false,
       child: Padding(
+        // The right side leaves room for the shadow, which the size animation
+        // would otherwise clip.
         padding: const EdgeInsets.fromLTRB(
-          kFloatingNavMargin,
-          kFloatingNavMargin,
-          0,
-          kFloatingNavMargin,
+          kFloatingRailMargin,
+          kFloatingRailMargin,
+          kFloatingNavShadowRoom,
+          kFloatingRailMargin,
         ),
         child: FloatingNavSurface(
           glass: style == NavigationStyle.glass,
-          child: _rail(context),
+          borderRadius: kFloatingRailRadius,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: kFloatingRailInset),
+            child: _rail(context),
+          ),
         ),
       ),
     );

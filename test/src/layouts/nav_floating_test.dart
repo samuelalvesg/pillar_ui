@@ -77,9 +77,9 @@ void main() {
   ) async {
     await pump(tester, NavigationStyle.floating, width: 1200);
     final rect = tester.getRect(find.byType(NavigationRail));
-    expect(rect.left, 12);
-    expect(rect.top, 12);
-    expect(rect.bottom, 788);
+    expect(rect.left, kFloatingRailMargin);
+    expect(rect.top, kFloatingRailMargin + kFloatingRailInset);
+    expect(rect.bottom, 800 - kFloatingRailMargin - kFloatingRailInset);
     expect(
       tester
           .widget<NavigationRail>(find.byType(NavigationRail))
