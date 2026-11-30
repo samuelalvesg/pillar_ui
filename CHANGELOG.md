@@ -1,3 +1,15 @@
+## 0.1.0-alpha.4
+
+**Visible behaviour change**
+
+* With `AppTheme.light/dark`, every `FloatingActionButton` is a pill: the regular, small and large ones become circles (they were rounded squares) and the extended one gets round ends. A `shape` passed to the widget still wins. Colours and sizes do not change.
+
+**New (additive)**
+
+* `DestructiveButtonStyle.filled(context)`, `.text(context)` and `.outlined(context)`: the style of destructive actions on `colorScheme.error`/`onError`, to replace literal reds. The disabled state stays the Material one.
+
+Filled, tonal, outlined, text and elevated buttons are unchanged: Material 3 already draws them as pills.
+
 ## 0.1.0-alpha.3
 
 **Visible behaviour change**

@@ -66,6 +66,11 @@ class AppTheme {
         brightness: brightness,
       ),
       fontFamily: fontFamily,
+      // Only the shape: the Material 3 buttons are already pills and its
+      // floating buttons already take the brand container pair.
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        shape: StadiumBorder(),
+      ),
       extensions: [status, ...extensions],
     );
   }
