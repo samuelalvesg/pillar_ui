@@ -10,6 +10,7 @@
 
 **Breaking**
 
+* `pubspec.yaml` now requires `flutter: ">=3.50.0"` (it said `>=1.17.0`; the package already needs `material_ui`, which ships with Flutter 3.50). Apps on older Flutter fail at `pub get` instead of at compile time.
 * `DeferredWidget` no longer runs `builder` when `loader` throws: it shows an `ErrorContainerWidget` with a retry that re-runs `loader`. It has three new required parameters: `loadingLabel` (spoken name of the spinner), `errorMessage` and `retryLabel`. Migrate by passing the three texts, in your app's language, wherever `DeferredWidget(...)` is built.
 * `CollapsibleEdgeDrawer.toggleTooltip` is now a required `String` (it defaulted to `null`, which left the edge tab without a spoken name). Migrate by passing `toggleTooltip: '<your label>'`.
 
