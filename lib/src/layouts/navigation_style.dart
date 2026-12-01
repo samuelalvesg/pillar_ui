@@ -50,7 +50,7 @@ const kLightGlassNavOpacity = 0.88;
 
 /// Share of `outlineVariant` kept for the dark glass border, so the line sits
 /// close to the glass surface.
-const kDarkGlassBorderOpacity = 0.4;
+const kDarkGlassBorderOpacity = 0.2;
 
 /// The colours of the glass for the current theme.
 class GlassNavColors {
