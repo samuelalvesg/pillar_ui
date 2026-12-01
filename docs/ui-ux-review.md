@@ -47,3 +47,16 @@ Ver a skill `ui-ux-pillars` e as mudanças em `developer.md` do perfil pillar-ui
 Corrigidos, com teste (36 testes passam no Flutter 3.50.1, `flutter analyze` sem avisos novos): 1 (aba do drawer: nome, expandido, 48 dp, foco), 2 (tema simétrico, sem `Colors.black`), 3 (`onErrorContainer`, `bodySmall`, região viva, `onRetry`), 4 (breakpoint por largura, 600 dp), 5 (rail estendido opt-in por `extendedRailBreakpoint`; a regra de "3 ou mais destinos" não foi aplicada), 6 (movimento reduzido), 7 (barra cresce com a fonte; testado a 200%), 8 (item anuncia selecionado), 9 (Poppins + Inter), 10 (`StatusColors`, constantes antigas marcadas `@Deprecated`), 11 (`AppSpacing`).
 Teclado e atalhos (pedido posterior): Tab, setas, Enter/Espaço, anel de foco só por teclado, Alt+1..9.
 Não feitos: 12 (comentários históricos em português só mudam quando o arquivo é tocado), 13 parcial (novos testes de tema, erro, drawer e navegação; falta teste do `ShellNavigationScaffold` com teclado) e a validação visual em dispositivo (nada foi rodado em tela).
+
+## Deferred: extract shared shell from the two scaffolds
+
+Decision (2026-12-02): do not refactor now; do it later, in its own PR.
+
+`AdaptiveNavigationScaffold` and `ShellNavigationScaffold` repeat the same build (`NavLayout`, `NavShortcuts`, `NavBody`, `BottomBarSlot`, style and blur resolution) and have already drifted. Parameters that exist only in `AdaptiveNavigationScaffold`:
+
+* `highlightIndex` (the shell always highlights `currentIndex`).
+* `hideAppBar` and `titleWidget` (plus `title`, `actions`: the shell has no `AppBar` at all).
+* `navLeading` (the shell passes no `leading` to the rail or the bottom bar).
+* `floatingActionButton`.
+
+Follow-up: extract the shared chrome into one widget that both scaffolds call, then decide per parameter whether the shell gets it or the difference is intentional. Keep the router-owned `navigationShell` mounted once (see `NavBody`).
