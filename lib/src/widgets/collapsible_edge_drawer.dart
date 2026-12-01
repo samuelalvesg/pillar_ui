@@ -44,7 +44,7 @@ class CollapsibleEdgeDrawer extends StatelessWidget {
     this.tabWidth = 48,
     this.showDivider = true,
     this.collapseTabKey,
-    this.toggleTooltip,
+    required this.toggleTooltip,
   });
 
   final bool isOpen;
@@ -66,8 +66,8 @@ class CollapsibleEdgeDrawer extends StatelessWidget {
   final Key? collapseTabKey;
 
   /// Accessible name and tooltip of the edge tab. Supplied by the caller so
-  /// the package fixes no language; without it the tab has no spoken name.
-  final String? toggleTooltip;
+  /// the package fixes no language; required so the tab always has a name.
+  final String toggleTooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -110,14 +110,14 @@ class _CollapseTab extends StatelessWidget {
     required this.side,
     required this.width,
     required this.onTap,
-    this.tooltip,
+    required this.tooltip,
   });
 
   final bool isOpen;
   final DrawerSide side;
   final double width;
   final VoidCallback onTap;
-  final String? tooltip;
+  final String tooltip;
 
   @override
   Widget build(BuildContext context) {
@@ -147,8 +147,6 @@ class _CollapseTab extends StatelessWidget {
         ),
       ),
     );
-    return tooltip == null
-        ? tab
-        : Tooltip(message: tooltip!, excludeFromSemantics: true, child: tab);
+    return Tooltip(message: tooltip, excludeFromSemantics: true, child: tab);
   }
 }
