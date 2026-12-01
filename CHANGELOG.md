@@ -7,6 +7,7 @@
 * With more than 5 destinations (`kMaxBottomBarItems`) both scaffolds use the rail even on a compact width, instead of the scrolling bottom bar. 3 to 5 destinations keep the bottom bar. To keep the old bar, pass at most 5 items.
 * `CollapsibleEdgeDrawer` keeps its child mounted when closed: scroll position, typed text and controllers survive a toggle. The closed child is excluded from semantics, focus and touch. Content that relied on being rebuilt on open must now reset itself.
 * `AdaptiveNavigationScaffold` with an empty `items` renders a bare frame (app bar, empty body, floating action button) in every build mode, never a `RangeError` or an assertion. With a non-empty `items`, debug builds still assert that `currentIndex` is in range.
+* `ShellNavigationScaffold` with an empty `items` renders an empty body; with an out-of-range `currentIndex` it keeps the navigation and shows an empty body. Neither throws.
 * Screen readers announce the badge count with the destination ("Notifications, 3 unread"), in the bar and the rail. `AdaptiveNavigationItem.badgeSemanticsLabel` (optional, `String Function(int)`) localises the count; without it the English pattern "N unread" is used.
 
 **Breaking**

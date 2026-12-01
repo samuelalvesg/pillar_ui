@@ -71,6 +71,11 @@ class ShellNavigationScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // With no destination there is nothing to navigate: render an empty body.
+    if (items.isEmpty) return const Scaffold(body: SizedBox.shrink());
+    // An out-of-range index shows an empty body; the chrome stays so the user
+    // can still pick a destination.
+    final validIndex = currentIndex >= 0 && currentIndex < items.length;
     final dur = AppMotion.duration(context, AppMotion.medium);
 
     // `navigationShell` (the router's navigator) is mounted once, always:
@@ -107,7 +112,7 @@ class ShellNavigationScaffold extends StatelessWidget {
                 labelMaxWidth: navRailLabelMaxWidth,
                 labelFontSize: navLabelFontSize,
               ),
-              content: navigationShell,
+              content: validIndex ? navigationShell : const SizedBox.shrink(),
             ),
             bottomNavigationBar: BottomBarSlot(
               showRail: showRail,
