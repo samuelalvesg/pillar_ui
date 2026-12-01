@@ -41,6 +41,7 @@ class NavShortcuts extends StatefulWidget {
     required this.itemCount,
     required this.onIndexChanged,
     required this.child,
+    this.isWeb = kIsWeb,
   });
 
   final bool enabled;
@@ -51,6 +52,10 @@ class NavShortcuts extends StatefulWidget {
   final int itemCount;
   final ValueChanged<int> onIndexChanged;
   final Widget child;
+
+  /// Whether the target is a browser. `kIsWeb` is a compile-time constant, so
+  /// tests pass the value here to exercise both key maps on the Dart VM.
+  final bool isWeb;
 
   @override
   State<NavShortcuts> createState() => NavShortcutsState();
@@ -68,13 +73,6 @@ class NavShortcutsState extends State<NavShortcuts> {
     LogicalKeyboardKey.digit8,
     LogicalKeyboardKey.digit9,
   ];
-
-  static final _next = kIsWeb
-      ? LogicalKeyboardKey.arrowRight
-      : LogicalKeyboardKey.tab;
-  static final _previous = kIsWeb
-      ? LogicalKeyboardKey.arrowLeft
-      : LogicalKeyboardKey.tab;
 
   final _scope = FocusScopeNode(debugLabel: 'NavShortcuts');
 
@@ -94,19 +92,19 @@ class NavShortcutsState extends State<NavShortcuts> {
     if (!widget.enabled || widget.itemCount == 0) return widget.child;
     final count = widget.itemCount;
     final current = widget.currentIndex;
+    final web = widget.isWeb;
+    final next = web ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.tab;
+    final previous = web
+        ? LogicalKeyboardKey.arrowLeft
+        : LogicalKeyboardKey.tab;
     final alt =
         (widget.modifier ?? defaultNavigationShortcutModifier()) ==
         NavigationShortcutModifier.alt;
     return CallbackShortcuts(
       bindings: {
-        SingleActivator(_next, alt: kIsWeb, control: !kIsWeb): () =>
+        SingleActivator(next, alt: web, control: !web): () =>
             _select((current + 1) % count),
-        SingleActivator(
-          _previous,
-          alt: kIsWeb,
-          control: !kIsWeb,
-          shift: !kIsWeb,
-        ): () =>
+        SingleActivator(previous, alt: web, control: !web, shift: !web): () =>
             _select((current - 1 + count) % count),
         for (var i = 0; i < count && i < _digits.length; i++)
           SingleActivator(_digits[i], alt: alt, control: !alt): () =>
