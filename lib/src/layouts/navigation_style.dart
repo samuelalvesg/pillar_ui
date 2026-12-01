@@ -50,7 +50,7 @@ const kLightGlassNavOpacity = 0.88;
 
 /// Share of `outlineVariant` kept for the dark glass border, so the line sits
 /// close to the glass surface.
-const kDarkGlassBorderOpacity = 0.4;
+const kDarkGlassBorderOpacity = 0.2;
 
 /// Share of `outlineVariant` kept for the solid pill's border in the dark
 /// theme, which is too strong at full strength.
