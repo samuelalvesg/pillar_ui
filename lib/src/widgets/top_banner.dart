@@ -89,9 +89,14 @@ class TopBannerHost extends StatefulWidget {
     required this.controller,
     required this.closeLabel,
     required this.child,
+    this.topOffset = kTopBannerTopMargin,
   });
 
   final TopBannerController controller;
+
+  /// Gap between the top safe area and the banner. Raise it to keep the
+  /// banner below an app bar so it does not cover the back button.
+  final double topOffset;
 
   /// Name of the close button, in the app's language.
   final String closeLabel;
@@ -173,6 +178,7 @@ class _TopBannerHostState extends State<TopBannerHost> {
                     key: ObjectKey(message),
                     message: message,
                     closeLabel: widget.closeLabel,
+                    topOffset: widget.topOffset,
                     onClose: () => widget.controller.dismiss(message),
                   ),
           ),
@@ -187,11 +193,13 @@ class _Banner extends StatelessWidget {
     super.key,
     required this.message,
     required this.closeLabel,
+    required this.topOffset,
     required this.onClose,
   });
 
   final TopBannerMessage message;
   final String closeLabel;
+  final double topOffset;
   final VoidCallback onClose;
 
   @override
@@ -211,9 +219,9 @@ class _Banner extends StatelessWidget {
       bottom: false,
       child: Padding(
         // Clear of the edges and of the status bar, so it reads as floating.
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           kTopBannerSideMargin,
-          kTopBannerTopMargin,
+          topOffset,
           kTopBannerSideMargin,
           0,
         ),

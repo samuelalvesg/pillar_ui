@@ -186,4 +186,51 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
     expect(find.text('wait'), findsOneWidget);
   });
+
+  group('topOffset', () {
+    Future<double> bannerTop(WidgetTester tester, {double? topOffset}) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(padding: const EdgeInsets.only(top: 24)),
+            child: topOffset == null
+                ? TopBannerHost(
+                    controller: controller,
+                    closeLabel: 'Fechar',
+                    child: child!,
+                  )
+                : TopBannerHost(
+                    controller: controller,
+                    closeLabel: 'Fechar',
+                    topOffset: topOffset,
+                    child: child!,
+                  ),
+          ),
+          home: const Scaffold(body: SizedBox.expand()),
+        ),
+      );
+      controller.show(const TopBannerMessage(title: 'news'));
+      await tester.pumpAndSettle();
+      final banner = find.ancestor(
+        of: find.text('news'),
+        matching: find.byType(Material),
+      );
+      return tester.getTopLeft(banner.last).dy;
+    }
+
+    testWidgets('default keeps the banner at the status bar plus 16', (
+      tester,
+    ) async {
+      expect(await bannerTop(tester), 24 + kTopBannerTopMargin);
+    });
+
+    testWidgets('pushes the banner at least topOffset below the top', (
+      tester,
+    ) async {
+      expect(await bannerTop(tester, topOffset: 72), greaterThanOrEqualTo(72));
+      expect(tester.getTopLeft(find.text('news')).dy, greaterThan(72));
+    });
+  });
 }
