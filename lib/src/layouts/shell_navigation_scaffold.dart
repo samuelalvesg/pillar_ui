@@ -83,47 +83,50 @@ class ShellNavigationScaffold extends StatelessWidget {
 
     return NavLayout(
       breakpoint: railBreakpoint,
-      builder: (context, showRail) => NavShortcuts(
-        enabled: enableKeyboardShortcuts,
-        modifier: shortcutModifier,
-        currentIndex: currentIndex,
-        itemCount: items.length,
-        onIndexChanged: onIndexChanged,
-        child: Scaffold(
-          extendBody: blur,
-          body: NavBody(
-            showRail: showRail,
-            duration: dur,
-            rail: NavRail(
-              style: style,
-              items: items,
-              selectedIndex: currentIndex,
-              onSelected: onIndexChanged,
-              extendedBreakpoint: extendedRailBreakpoint,
-              minWidth: navRailMinWidth,
-              labelMaxWidth: navRailLabelMaxWidth,
-              labelFontSize: navLabelFontSize,
+      builder: (context, wide) {
+        final showRail = useNavRail(wide, items.length);
+        return NavShortcuts(
+          enabled: enableKeyboardShortcuts,
+          modifier: shortcutModifier,
+          currentIndex: currentIndex,
+          itemCount: items.length,
+          onIndexChanged: onIndexChanged,
+          child: Scaffold(
+            extendBody: blur,
+            body: NavBody(
+              showRail: showRail,
+              duration: dur,
+              rail: NavRail(
+                style: style,
+                items: items,
+                selectedIndex: currentIndex,
+                onSelected: onIndexChanged,
+                extendedBreakpoint: extendedRailBreakpoint,
+                minWidth: navRailMinWidth,
+                labelMaxWidth: navRailLabelMaxWidth,
+                labelFontSize: navLabelFontSize,
+              ),
+              content: navigationShell,
             ),
-            content: navigationShell,
-          ),
-          bottomNavigationBar: BottomBarSlot(
-            showRail: showRail,
-            visible: bottomBarVisible,
-            duration: dur,
-            bar: ScrollableBottomNavBar(
-              blur: navTheme.blur,
-              style: style,
-              items: items,
-              currentIndex: currentIndex,
-              onIndexChanged: onIndexChanged,
-              barHeight: navBarHeight,
-              iconPadding: navBarIconPadding,
-              labelGap: navBarLabelGap,
-              labelFontSize: navLabelFontSize,
+            bottomNavigationBar: BottomBarSlot(
+              showRail: showRail,
+              visible: bottomBarVisible,
+              duration: dur,
+              bar: ScrollableBottomNavBar(
+                blur: navTheme.blur,
+                style: style,
+                items: items,
+                currentIndex: currentIndex,
+                onIndexChanged: onIndexChanged,
+                barHeight: navBarHeight,
+                iconPadding: navBarIconPadding,
+                labelGap: navBarLabelGap,
+                labelFontSize: navLabelFontSize,
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

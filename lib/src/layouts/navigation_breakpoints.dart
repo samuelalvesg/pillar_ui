@@ -5,6 +5,15 @@ import 'package:material_ui/material_ui.dart';
 /// has, never by the aspect ratio (it flips on every rotation or split).
 const double kDefaultRailBreakpoint = 600;
 
+/// Most destinations a bottom bar shows (Material allows 3 to 5). With more,
+/// the scaffolds use the rail even on a compact width.
+const int kMaxBottomBarItems = 5;
+
+/// Rail instead of bottom bar: wide enough ([showRail]) or too many
+/// destinations ([itemCount]) for a bottom bar.
+bool useNavRail(bool showRail, int itemCount) =>
+    showRail || itemCount > kMaxBottomBarItems;
+
 /// dp the width (or height) must move past a limit, in the direction of the
 /// current layout, before it flips. Keeps the bar from flickering while a
 /// window is resized around 600 dp.

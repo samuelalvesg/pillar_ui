@@ -3,6 +3,7 @@
 **Visible behaviour change**
 
 * Web: the destinations cycle with `Alt+ArrowRight` / `Alt+ArrowLeft`; `Ctrl+Tab` / `Ctrl+Shift+Tab` stay on native platforms only (browsers keep them for their own tabs). `enableKeyboardShortcuts: false` still turns every shortcut off.
+* With more than 5 destinations (`kMaxBottomBarItems`) both scaffolds use the rail even on a compact width, instead of the scrolling bottom bar. 3 to 5 destinations keep the bottom bar. To keep the old bar, pass at most 5 items.
 
 **Breaking**
 

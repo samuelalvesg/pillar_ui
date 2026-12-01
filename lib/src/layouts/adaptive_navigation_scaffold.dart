@@ -174,51 +174,54 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
 
     return NavLayout(
       breakpoint: railBreakpoint,
-      builder: (context, showRail) => NavShortcuts(
-        enabled: enableKeyboardShortcuts,
-        modifier: shortcutModifier,
-        currentIndex: currentIndex,
-        itemCount: items.length,
-        onIndexChanged: onIndexChanged,
-        child: Scaffold(
-          extendBody: blur,
-          appBar: _buildAppBar(),
-          body: NavBody(
-            showRail: showRail,
-            duration: dur,
-            rail: NavRail(
-              style: style,
-              items: items,
-              selectedIndex: highlight,
-              onSelected: onIndexChanged,
-              extendedBreakpoint: extendedRailBreakpoint,
-              leading: navLeading,
-              minWidth: navRailMinWidth,
-              labelMaxWidth: navRailLabelMaxWidth,
-              labelFontSize: navLabelFontSize,
+      builder: (context, wide) {
+        final showRail = useNavRail(wide, items.length);
+        return NavShortcuts(
+          enabled: enableKeyboardShortcuts,
+          modifier: shortcutModifier,
+          currentIndex: currentIndex,
+          itemCount: items.length,
+          onIndexChanged: onIndexChanged,
+          child: Scaffold(
+            extendBody: blur,
+            appBar: _buildAppBar(),
+            body: NavBody(
+              showRail: showRail,
+              duration: dur,
+              rail: NavRail(
+                style: style,
+                items: items,
+                selectedIndex: highlight,
+                onSelected: onIndexChanged,
+                extendedBreakpoint: extendedRailBreakpoint,
+                leading: navLeading,
+                minWidth: navRailMinWidth,
+                labelMaxWidth: navRailLabelMaxWidth,
+                labelFontSize: navLabelFontSize,
+              ),
+              content: _buildAnimatedContent(context),
             ),
-            content: _buildAnimatedContent(context),
-          ),
-          bottomNavigationBar: BottomBarSlot(
-            showRail: showRail,
-            visible: bottomBarVisible,
-            duration: dur,
-            bar: ScrollableBottomNavBar(
-              blur: navTheme.blur,
-              style: style,
-              items: items,
-              currentIndex: highlight,
-              onIndexChanged: onIndexChanged,
-              leading: navLeading,
-              barHeight: navBarHeight,
-              iconPadding: navBarIconPadding,
-              labelGap: navBarLabelGap,
-              labelFontSize: navLabelFontSize,
+            bottomNavigationBar: BottomBarSlot(
+              showRail: showRail,
+              visible: bottomBarVisible,
+              duration: dur,
+              bar: ScrollableBottomNavBar(
+                blur: navTheme.blur,
+                style: style,
+                items: items,
+                currentIndex: highlight,
+                onIndexChanged: onIndexChanged,
+                leading: navLeading,
+                barHeight: navBarHeight,
+                iconPadding: navBarIconPadding,
+                labelGap: navBarLabelGap,
+                labelFontSize: navLabelFontSize,
+              ),
             ),
+            floatingActionButton: floatingActionButton,
           ),
-          floatingActionButton: floatingActionButton,
-        ),
-      ),
+        );
+      },
     );
   }
 
