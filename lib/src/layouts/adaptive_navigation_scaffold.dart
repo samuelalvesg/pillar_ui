@@ -126,7 +126,11 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
     this.shortcutModifier = NavigationShortcutModifier.alt,
     this.bottomBarVisible = true,
     this.navStyle,
-  });
+  }) : assert(items.length > 0, 'items must not be empty'),
+       assert(
+         currentIndex >= 0 && currentIndex < items.length,
+         'currentIndex must be a valid index of items',
+       );
 
   /// Compartilhado entre paisagem/retrato (antes duplicado, 1 `AppBar`
   /// por método) - [titleWidget] vence sobre [title] quando os dois
@@ -162,6 +166,15 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
   /// item ativo em nenhum momento da transição.
   @override
   Widget build(BuildContext context) {
+    // Asserts are off in release: with no destination there is nothing to
+    // navigate, so render the bare frame instead of indexing an empty list.
+    if (items.isEmpty) {
+      return Scaffold(
+        appBar: _buildAppBar(),
+        body: const SizedBox.shrink(),
+        floatingActionButton: floatingActionButton,
+      );
+    }
     final highlight = highlightIndex ?? currentIndex;
     final dur = AppMotion.duration(context, AppMotion.long);
 
@@ -241,7 +254,9 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
       },
       child: KeyedSubtree(
         key: ValueKey<int>(currentIndex),
-        child: items[currentIndex].screen,
+        child: currentIndex >= 0 && currentIndex < items.length
+            ? items[currentIndex].screen
+            : const SizedBox.shrink(),
       ),
     );
   }
