@@ -2,6 +2,7 @@
 
 **Visible behaviour change**
 
+* The border of the solid navigation (floating pill without glass) is softer in the dark theme: `outlineVariant` at 50% opacity (`kSolidDarkNavBorderOpacity`). The light theme is unchanged. Contrast is not measured.
 * The border of the dark glass navigation (bar and rail) is softer and now comes from the theme (`outlineVariant` of the dark scheme, at 40% opacity) instead of white at 15%. Contrast is not measured.
 * The jump shortcuts (`modifier`+1..9) default to `Control` on macOS, where `Option`+digit types symbols in text fields; every other platform keeps `Alt`. `shortcutModifier` is now nullable: `null` (the default) picks the platform modifier, an explicit value still wins. `enableKeyboardShortcuts: false` still turns them off.
 * Web: the destinations cycle with `Alt+]` (next) and `Alt+[` (previous). This replaces the earlier `Alt+ArrowRight` / `Alt+ArrowLeft` on web, which are the browser's Forward and Back keys; no Alt+Arrow is bound on web. Native platforms cycle with `Alt+ArrowRight` / `Alt+ArrowLeft` and keep `Ctrl+Tab` / `Ctrl+Shift+Tab`. `enableKeyboardShortcuts: false` still turns every shortcut off.
