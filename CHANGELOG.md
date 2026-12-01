@@ -1,3 +1,11 @@
+## Unreleased
+
+**New (additive)**
+
+* `WindowClass` and `windowClassFor(width)`: the Material window classes (compact below 600 dp, medium, expanded from 840, large from 1200, extra large from 1600).
+* `ListDetailLayout`: a list pane and a detail pane that follow the window class, with an optional supporting pane (extra large only, collapsible) and an `emptyDetail`. One widget tree at every width, so typed text and scroll survive a resize. `decidePanes` holds the per-class decision.
+* `kExpandedBreakpoint`, `kLargeBreakpoint` and `kExtraLargeBreakpoint` next to `kDefaultRailBreakpoint`.
+
 ## 0.1.0-alpha.3
 
 **Visible behaviour change**

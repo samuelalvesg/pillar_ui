@@ -61,3 +61,5 @@ export './src/widgets/top_banner.dart';
 export './src/layouts/scrollable_bottom_nav_bar.dart'
     show ScrollableBottomNavBar;
 export './src/layouts/shell_navigation_scaffold.dart';
+export './src/layouts/list_detail_layout.dart';
+export './src/layouts/window_class.dart';

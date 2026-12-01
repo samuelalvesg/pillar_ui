@@ -5,6 +5,15 @@ import 'package:material_ui/material_ui.dart';
 /// has, never by the aspect ratio (it flips on every rotation or split).
 const double kDefaultRailBreakpoint = 600;
 
+/// Material "expanded" window class starts here.
+const double kExpandedBreakpoint = 840;
+
+/// Material "large" window class starts here.
+const double kLargeBreakpoint = 1200;
+
+/// Material "extra large" window class starts here.
+const double kExtraLargeBreakpoint = 1600;
+
 /// dp the width (or height) must move past a limit, in the direction of the
 /// current layout, before it flips. Keeps the bar from flickering while a
 /// window is resized around 600 dp.
