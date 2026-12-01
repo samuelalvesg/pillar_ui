@@ -50,9 +50,9 @@ class CollapsibleEdgeDrawer extends StatelessWidget {
   final bool isOpen;
   final VoidCallback onToggleOpen;
 
-  /// Conteúdo do painel quando aberto - some (`SizedBox(width: 0)`) em
-  /// vez de só ficar invisível quando fechado, senão continuaria
-  /// recebendo toque/participando do layout.
+  /// Panel content. Stays mounted while closed (so scroll position, typed
+  /// text and controllers survive a toggle); only its visible width
+  /// collapses, and it leaves semantics, focus and hit testing.
   final Widget child;
 
   final DrawerSide side;
@@ -78,9 +78,26 @@ class CollapsibleEdgeDrawer extends StatelessWidget {
         alignment: side == DrawerSide.left
             ? Alignment.centerLeft
             : Alignment.centerRight,
-        child: isOpen
-            ? SizedBox(width: width, child: child)
-            : const SizedBox(width: 0),
+        child: SizedBox(
+          width: isOpen ? width : 0,
+          child: ExcludeSemantics(
+            excluding: !isOpen,
+            child: ExcludeFocus(
+              excluding: !isOpen,
+              child: IgnorePointer(
+                ignoring: !isOpen,
+                child: OverflowBox(
+                  alignment: side == DrawerSide.left
+                      ? Alignment.centerLeft
+                      : Alignment.centerRight,
+                  minWidth: width,
+                  maxWidth: width,
+                  child: child,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
     final tab = _CollapseTab(
