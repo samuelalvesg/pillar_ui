@@ -66,6 +66,36 @@ class AppTheme {
         brightness: brightness,
       ),
       fontFamily: fontFamily,
+      // Only the shape: the Material 3 buttons are already pills and its
+      // floating buttons already take the brand container pair.
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        shape: StadiumBorder(),
+      ),
+      // Material 3 basic dialog widths. Flutter's pickers pass no constraints
+      // of their own, so the maximum reaches them too, including the calendar
+      // range picker that otherwise fills the window. Dialog.fullscreen is not
+      // affected.
+      dialogTheme: const DialogThemeData(
+        constraints: BoxConstraints(minWidth: 280, maxWidth: 560),
+      ),
+      // Material 3 search widths; the minimum and the heights repeat Flutter's
+      // defaults, which a theme replaces as a whole. A parent narrower than
+      // the minimum still wins, and so does one that forces a wider bar. The
+      // full-screen search view is not affected.
+      searchBarTheme: const SearchBarThemeData(
+        constraints: BoxConstraints(
+          minWidth: 360,
+          maxWidth: 720,
+          minHeight: 56,
+        ),
+      ),
+      searchViewTheme: const SearchViewThemeData(
+        constraints: BoxConstraints(
+          minWidth: 360,
+          maxWidth: 720,
+          minHeight: 240,
+        ),
+      ),
       extensions: [status, ...extensions],
     );
   }

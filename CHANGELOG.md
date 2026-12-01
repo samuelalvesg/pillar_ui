@@ -1,3 +1,22 @@
+## 0.1.0-alpha.4
+
+**Visible behaviour change**
+
+* With `AppTheme.light/dark`, every `FloatingActionButton` is a pill: the regular, small and large ones become circles (they were rounded squares) and the extended one gets round ends. A `shape` passed to the widget still wins. Colours and sizes do not change.
+* With `AppTheme.light/dark`, dialogs are 280 to 560 dp wide (`dialogTheme.constraints`). A `constraints` passed to the dialog still wins, and an app that replaces `dialogTheme` loses the limit. `Dialog.fullscreen` still fills the window.
+  * `AlertDialog`, `SimpleDialog` and `Dialog` with wider content are now cut to 560 dp and grow taller; check dialogs with fixed-width content.
+  * The calendar mode of `showDateRangePicker` no longer fills a window wider than 560 dp: it is centred, and a tap beside it closes it without a result.
+  * The date, time and range pickers that were wider than 560 dp (landscape or large text) are narrower; in some of them the time dial gets smaller.
+* With `AppTheme.light/dark`, `SearchBar` and the docked search view are at most 720 dp wide (Flutter's bar stopped at 800 and its view had no maximum); the 360 dp minimum is the Flutter one, and a narrower parent, such as a 320 dp phone, still wins. A parent that forces the width, such as a stretched column or a list, keeps a full-width bar; under it the docked view is 720 dp, aligned with the start of the bar. The full-screen search view does not change.
+
+Bottom sheets (640 dp), popup menus (112 to 280 dp), `MenuAnchor` menus and snack bars keep Flutter's defaults. Snack bars are not limited because `SnackBarThemeData.width` is one fixed width for every window and only works with the floating behaviour.
+
+**New (additive)**
+
+* `DestructiveButtonStyle.filled(context)`, `.text(context)` and `.outlined(context)`: the style of destructive actions on `colorScheme.error`/`onError`, to replace literal reds. The disabled state stays the Material one.
+
+Filled, tonal, outlined, text and elevated buttons are unchanged: Material 3 already draws them as pills.
+
 ## 0.1.0-alpha.3
 
 **Visible behaviour change**
