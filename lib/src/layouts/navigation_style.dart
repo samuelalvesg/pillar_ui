@@ -48,6 +48,10 @@ enum GlassNavTone {
 /// colour keeps 4.5:1 over dark content.
 const kLightGlassNavOpacity = 0.88;
 
+/// Share of `outlineVariant` kept for the dark glass border, so the line sits
+/// close to the glass surface.
+const kDarkGlassBorderOpacity = 0.4;
+
 /// The colours of the glass for the current theme.
 class GlassNavColors {
   const GlassNavColors._({
@@ -75,15 +79,18 @@ class GlassNavColors {
         ),
       );
     }
+    final darkScheme = ColorScheme.fromSeed(
+      seedColor: scheme.primary,
+      brightness: Brightness.dark,
+    ).copyWith(surfaceContainer: Colors.black, onSurface: Colors.white);
     return GlassNavColors._(
       surface: Colors.black.withValues(alpha: kGlassNavOpacity),
       inactive: kGlassNavInactive,
       accent: glassNavAccent(scheme),
-      border: Colors.white.withValues(alpha: 0.15),
-      scheme: ColorScheme.fromSeed(
-        seedColor: scheme.primary,
-        brightness: Brightness.dark,
-      ).copyWith(surfaceContainer: Colors.black, onSurface: Colors.white),
+      border: darkScheme.outlineVariant.withValues(
+        alpha: kDarkGlassBorderOpacity,
+      ),
+      scheme: darkScheme,
     );
   }
 
