@@ -2,7 +2,7 @@
 
 **Visible behaviour change**
 
-* The border of the dark glass navigation (bar and rail) is softer and now comes from the theme (`outlineVariant` of the dark scheme, at 40% opacity) instead of white at 15%. Contrast is not measured.
+* The border of the dark glass navigation (bar and rail) is softer and now comes from the theme (`outlineVariant` of the dark scheme, at 20% opacity) instead of white at 15%. Contrast is not measured.
 * The jump shortcuts (`modifier`+1..9) default to `Control` on macOS, where `Option`+digit types symbols in text fields; every other platform keeps `Alt`. `shortcutModifier` is now nullable: `null` (the default) picks the platform modifier, an explicit value still wins. `enableKeyboardShortcuts: false` still turns them off.
 * Web: the destinations cycle with `Alt+]` (next) and `Alt+[` (previous). This replaces the earlier `Alt+ArrowRight` / `Alt+ArrowLeft` on web, which are the browser's Forward and Back keys; no Alt+Arrow is bound on web. Native platforms cycle with `Alt+ArrowRight` / `Alt+ArrowLeft` and keep `Ctrl+Tab` / `Ctrl+Shift+Tab`. `enableKeyboardShortcuts: false` still turns every shortcut off.
 * With more than 5 destinations (`kMaxBottomBarItems`) both scaffolds use the rail even on a compact width, instead of the scrolling bottom bar. 3 to 5 destinations keep the bottom bar. To keep the old bar, pass at most 5 items.
