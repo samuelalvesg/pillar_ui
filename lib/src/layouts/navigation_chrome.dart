@@ -138,7 +138,13 @@ class NavRail extends StatelessWidget {
                               child: navItemIcon(item, selected: true),
                             ),
                     ),
-                    label: _label(item.label),
+                    label: item.badgeCount > 0
+                        ? Semantics(
+                            label: navItemSemanticLabel(item),
+                            excludeSemantics: true,
+                            child: _label(item.label),
+                          )
+                        : _label(item.label),
                   ),
               ],
             ),

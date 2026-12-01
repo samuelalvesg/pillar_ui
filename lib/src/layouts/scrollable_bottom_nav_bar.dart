@@ -388,7 +388,8 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
           child: InkWell(
             onTap: onTap,
             child: Semantics(
-              label: mostrarTexto ? null : item.label,
+              label: navItemSemanticLabel(item),
+              excludeSemantics: true,
               child: conteudo,
             ),
           ),
