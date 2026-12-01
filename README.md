@@ -31,7 +31,7 @@ mais de um app.
 ### Widgets (`lib/src/widgets/`)
 
 - **`ErrorContainerWidget`** - card de erro padronizado.
-- **`DeferredWidget`** - wrapper pra carregamento tardio de telas
+- **`DeferredWidget`** - wrapper pra carregamento tardio de telas (spinner com `loadingLabel`; falha mostra `errorMessage` com retry `retryLabel`)
   pesadas (`deferred as`), reduz o bundle inicial.
 
 ## Acessibilidade e teclado

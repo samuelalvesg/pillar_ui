@@ -4,6 +4,10 @@
 
 * Web: the destinations cycle with `Alt+ArrowRight` / `Alt+ArrowLeft`; `Ctrl+Tab` / `Ctrl+Shift+Tab` stay on native platforms only (browsers keep them for their own tabs). `enableKeyboardShortcuts: false` still turns every shortcut off.
 
+**Breaking**
+
+* `DeferredWidget` no longer runs `builder` when `loader` throws: it shows an `ErrorContainerWidget` with a retry that re-runs `loader`. It has three new required parameters: `loadingLabel` (spoken name of the spinner), `errorMessage` and `retryLabel`. Migrate by passing the three texts, in your app's language, wherever `DeferredWidget(...)` is built.
+
 ## 0.1.0-alpha.3
 
 **Visible behaviour change**
