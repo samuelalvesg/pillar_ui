@@ -1,3 +1,20 @@
+## Unreleased
+
+**Visible behaviour change**
+
+* The jump shortcuts (`modifier`+1..9) default to `Control` on macOS, where `Option`+digit types symbols in text fields; every other platform keeps `Alt`. `shortcutModifier` is now nullable: `null` (the default) picks the platform modifier, an explicit value still wins. `enableKeyboardShortcuts: false` still turns them off.
+* Web: the destinations cycle with `Alt+]` (next) and `Alt+[` (previous). This replaces the earlier `Alt+ArrowRight` / `Alt+ArrowLeft` on web, which are the browser's Forward and Back keys; no Alt+Arrow is bound on web. Native platforms cycle with `Alt+ArrowRight` / `Alt+ArrowLeft` and keep `Ctrl+Tab` / `Ctrl+Shift+Tab`. `enableKeyboardShortcuts: false` still turns every shortcut off.
+* With more than 5 destinations (`kMaxBottomBarItems`) both scaffolds use the rail even on a compact width, instead of the scrolling bottom bar. 3 to 5 destinations keep the bottom bar. To keep the old bar, pass at most 5 items.
+* `CollapsibleEdgeDrawer` keeps its child mounted when closed: scroll position, typed text and controllers survive a toggle. The closed child is excluded from semantics, focus and touch. Content that relied on being rebuilt on open must now reset itself.
+* `AdaptiveNavigationScaffold` with an empty `items` renders a bare frame (app bar, empty body, floating action button) in every build mode, never a `RangeError` or an assertion. With a non-empty `items`, debug builds still assert that `currentIndex` is in range.
+* `ShellNavigationScaffold` with an empty `items` renders an empty body; with an out-of-range `currentIndex` it keeps the navigation and shows an empty body. Neither throws.
+* Screen readers announce the badge count with the destination ("Notifications, 3 unread"), in the bar and the rail. `AdaptiveNavigationItem.badgeSemanticsLabel` (optional, `String Function(int)`) localises the count; without it the English pattern "N unread" is used.
+
+**Breaking**
+
+* `pubspec.yaml` now requires `flutter: ">=3.50.0"` (it said `>=1.17.0`; the package already needs `material_ui`, which ships with Flutter 3.50). Apps on older Flutter fail at `pub get` instead of at compile time.
+* `DeferredWidget` no longer runs `builder` when `loader` throws: it shows an `ErrorContainerWidget` with a retry that re-runs `loader`. It has three new required parameters: `loadingLabel` (spoken name of the spinner), `errorMessage` and `retryLabel`. Migrate by passing the three texts, in your app's language, wherever `DeferredWidget(...)` is built.
+* `CollapsibleEdgeDrawer.toggleTooltip` is now a required `String` (it defaulted to `null`, which left the edge tab without a spoken name). Migrate by passing `toggleTooltip: '<your label>'`.
 ## 0.1.0-alpha.4
 
 **Visible behaviour change**

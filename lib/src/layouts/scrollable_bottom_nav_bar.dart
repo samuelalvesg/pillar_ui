@@ -22,12 +22,13 @@ class _MouseDragScrollBehavior extends MaterialScrollBehavior {
 
 /// Barra de navegação inferior rolável horizontalmente - substitui o
 /// `NavigationBar` (Material 3) padrão, que divide a largura em partes
-/// iguais entre TODOS os itens e fica ilegível/cortado com muitas abas
-/// visíveis ao mesmo tempo (11 branches possíveis no shell principal,
-/// achado real 2026-07-27). Cada item usa só a largura que precisa
-/// (mínimo [_larguraItem]) e a barra rola se não couber tudo. Seleção
-/// marcada preenchendo o retângulo inteiro do item (quadrado sólido),
-/// não o indicador "pill" pequeno flutuante do `NavigationBar` padrão.
+/// iguais entre TODOS os itens. Pensada para 3 a 5 destinos: os scaffolds
+/// do pacote usam o rail quando há mais de `kMaxBottomBarItems` (a rolagem
+/// continua aqui só para fontes grandes e janelas muito estreitas). Cada
+/// item usa só a largura que precisa (mínimo [_larguraItem]) e a barra rola
+/// se não couber tudo. Seleção marcada preenchendo o retângulo inteiro do
+/// item (quadrado sólido), não o indicador "pill" pequeno flutuante do
+/// `NavigationBar` padrão.
 class ScrollableBottomNavBar extends StatefulWidget {
   const ScrollableBottomNavBar({
     super.key,
@@ -387,7 +388,8 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
           child: InkWell(
             onTap: onTap,
             child: Semantics(
-              label: mostrarTexto ? null : item.label,
+              label: navItemSemanticLabel(item),
+              excludeSemantics: true,
               child: conteudo,
             ),
           ),

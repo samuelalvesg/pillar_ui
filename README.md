@@ -31,14 +31,14 @@ mais de um app.
 ### Widgets (`lib/src/widgets/`)
 
 - **`ErrorContainerWidget`** - card de erro padronizado.
-- **`DeferredWidget`** - wrapper pra carregamento tardio de telas
+- **`DeferredWidget`** - wrapper pra carregamento tardio de telas (spinner com `loadingLabel`; falha mostra `errorMessage` com retry `retryLabel`)
   pesadas (`deferred as`), reduz o bundle inicial.
 
 ## Acessibilidade e teclado
 
 - O destino ativo é indicado só pela cor (ativo `onSurface`, inativo cinza), sem pílula; o leitor de tela recebe `selected`.
 - `Tab` percorre a barra inferior ou o rail, as setas movem o foco entre os destinos, `Enter` e `Espaço` ativam; o anel de foco aparece só na navegação por teclado.
-- `Ctrl+Tab` e `Ctrl+Shift+Tab` ciclam os destinos; `Alt+1` a `Alt+9` (ou `Ctrl+1` a `Ctrl+9` com `shortcutModifier: NavigationShortcutModifier.control`) pulam direto. `enableKeyboardShortcuts: false` desliga. O padrão é `Alt` porque os navegadores reservam `Ctrl+número`.
+- `Alt+]` e `Alt+[` ciclam os destinos na web (o navegador reserva `Alt+←`/`Alt+→` para voltar/avançar e `Ctrl+Tab` para as abas); nas plataformas nativas, `Alt+→`/`Alt+←` ou `Ctrl+Tab`/`Ctrl+Shift+Tab`; `Alt+1` a `Alt+9` (ou `Ctrl+1` a `Ctrl+9` com `shortcutModifier: NavigationShortcutModifier.control`) pulam direto. `enableKeyboardShortcuts: false` desliga. O padrão é `Alt` porque os navegadores reservam `Ctrl+número`; no macOS o padrão é `Control`, porque `Option+número` digita símbolos nos campos de texto.
 - Textos de tooltip e de ação (`toggleTooltip` do drawer, `retryLabel` do erro) vêm do app: o pacote não fixa idioma.
 - Com "reduzir movimento" ligado no sistema, as transições viram corte seco.
 

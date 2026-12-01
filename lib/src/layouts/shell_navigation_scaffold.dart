@@ -33,12 +33,14 @@ class ShellNavigationScaffold extends StatelessWidget {
   /// side. `null` (default) keeps the narrow rail at every width.
   final double? extendedRailBreakpoint;
 
-  /// Ctrl+Tab / Ctrl+Shift+Tab cycle the destinations and
+  /// Alt+] / Alt+[ on web (Alt+Right / Alt+Left or Ctrl+Tab /
+  /// Ctrl+Shift+Tab on native) cycle the destinations and
   /// [shortcutModifier]+1..9 jump to one of the first nine.
   final bool enableKeyboardShortcuts;
 
-  /// Modifier of the jump-to-destination shortcuts.
-  final NavigationShortcutModifier shortcutModifier;
+  /// Modifier of the jump-to-destination shortcuts. `null` (default) picks
+  /// Alt, or Control on macOS where Option+digit types symbols.
+  final NavigationShortcutModifier? shortcutModifier;
 
   /// `false` collapses the bottom bar (for example while reading, in sync
   /// with a header that hides). Ignored when the rail is showing.
@@ -62,13 +64,18 @@ class ShellNavigationScaffold extends StatelessWidget {
     this.railBreakpoint = kDefaultRailBreakpoint,
     this.extendedRailBreakpoint,
     this.enableKeyboardShortcuts = true,
-    this.shortcutModifier = NavigationShortcutModifier.alt,
+    this.shortcutModifier,
     this.bottomBarVisible = true,
     this.navStyle,
   });
 
   @override
   Widget build(BuildContext context) {
+    // With no destination there is nothing to navigate: render an empty body.
+    if (items.isEmpty) return const Scaffold(body: SizedBox.shrink());
+    // An out-of-range index shows an empty body; the chrome stays so the user
+    // can still pick a destination.
+    final validIndex = currentIndex >= 0 && currentIndex < items.length;
     final dur = AppMotion.duration(context, AppMotion.medium);
 
     // `navigationShell` (the router's navigator) is mounted once, always:
@@ -82,47 +89,50 @@ class ShellNavigationScaffold extends StatelessWidget {
 
     return NavLayout(
       breakpoint: railBreakpoint,
-      builder: (context, showRail) => NavShortcuts(
-        enabled: enableKeyboardShortcuts,
-        modifier: shortcutModifier,
-        currentIndex: currentIndex,
-        itemCount: items.length,
-        onIndexChanged: onIndexChanged,
-        child: Scaffold(
-          extendBody: blur,
-          body: NavBody(
-            showRail: showRail,
-            duration: dur,
-            rail: NavRail(
-              style: style,
-              items: items,
-              selectedIndex: currentIndex,
-              onSelected: onIndexChanged,
-              extendedBreakpoint: extendedRailBreakpoint,
-              minWidth: navRailMinWidth,
-              labelMaxWidth: navRailLabelMaxWidth,
-              labelFontSize: navLabelFontSize,
+      builder: (context, wide) {
+        final showRail = useNavRail(wide, items.length);
+        return NavShortcuts(
+          enabled: enableKeyboardShortcuts,
+          modifier: shortcutModifier,
+          currentIndex: currentIndex,
+          itemCount: items.length,
+          onIndexChanged: onIndexChanged,
+          child: Scaffold(
+            extendBody: blur,
+            body: NavBody(
+              showRail: showRail,
+              duration: dur,
+              rail: NavRail(
+                style: style,
+                items: items,
+                selectedIndex: currentIndex,
+                onSelected: onIndexChanged,
+                extendedBreakpoint: extendedRailBreakpoint,
+                minWidth: navRailMinWidth,
+                labelMaxWidth: navRailLabelMaxWidth,
+                labelFontSize: navLabelFontSize,
+              ),
+              content: validIndex ? navigationShell : const SizedBox.shrink(),
             ),
-            content: navigationShell,
-          ),
-          bottomNavigationBar: BottomBarSlot(
-            showRail: showRail,
-            visible: bottomBarVisible,
-            duration: dur,
-            bar: ScrollableBottomNavBar(
-              blur: navTheme.blur,
-              style: style,
-              items: items,
-              currentIndex: currentIndex,
-              onIndexChanged: onIndexChanged,
-              barHeight: navBarHeight,
-              iconPadding: navBarIconPadding,
-              labelGap: navBarLabelGap,
-              labelFontSize: navLabelFontSize,
+            bottomNavigationBar: BottomBarSlot(
+              showRail: showRail,
+              visible: bottomBarVisible,
+              duration: dur,
+              bar: ScrollableBottomNavBar(
+                blur: navTheme.blur,
+                style: style,
+                items: items,
+                currentIndex: currentIndex,
+                onIndexChanged: onIndexChanged,
+                barHeight: navBarHeight,
+                iconPadding: navBarIconPadding,
+                labelGap: navBarLabelGap,
+                labelFontSize: navLabelFontSize,
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
