@@ -127,9 +127,9 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
     this.shortcutModifier,
     this.bottomBarVisible = true,
     this.navStyle,
-  }) : assert(items.length > 0, 'items must not be empty'),
-       assert(
-         currentIndex >= 0 && currentIndex < items.length,
+  }) : assert(
+         items.length == 0 ||
+             (currentIndex >= 0 && currentIndex < items.length),
          'currentIndex must be a valid index of items',
        );
 
@@ -167,8 +167,8 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
   /// item ativo em nenhum momento da transição.
   @override
   Widget build(BuildContext context) {
-    // Asserts are off in release: with no destination there is nothing to
-    // navigate, so render the bare frame instead of indexing an empty list.
+    // With no destination there is nothing to navigate: render the bare frame
+    // (in every build mode) instead of indexing an empty list.
     if (items.isEmpty) {
       return Scaffold(
         appBar: _buildAppBar(),
