@@ -48,21 +48,12 @@ enum GlassNavTone {
 /// colour keeps 4.5:1 over dark content.
 const kLightGlassNavOpacity = 0.88;
 
-/// Share of `outlineVariant` kept for the dark glass border, so the line sits
-/// close to the glass surface.
-const kDarkGlassBorderOpacity = 0.2;
-
-/// Share of `outlineVariant` kept for the solid pill's border in the dark
-/// theme, which is too strong at full strength.
-const kSolidDarkNavBorderOpacity = 0.5;
-
 /// The colours of the glass for the current theme.
 class GlassNavColors {
   const GlassNavColors._({
     required this.surface,
     required this.inactive,
     required this.accent,
-    required this.border,
     required this.scheme,
   });
 
@@ -76,7 +67,6 @@ class GlassNavColors {
         surface: Colors.white.withValues(alpha: kLightGlassNavOpacity),
         inactive: const Color(0xB3000000),
         accent: scheme.onPrimaryContainer,
-        border: Colors.black.withValues(alpha: 0.08),
         scheme: scheme.copyWith(
           surfaceContainer: Colors.white,
           onSurface: Colors.black,
@@ -91,9 +81,6 @@ class GlassNavColors {
       surface: Colors.black.withValues(alpha: kGlassNavOpacity),
       inactive: kGlassNavInactive,
       accent: glassNavAccent(scheme),
-      border: darkScheme.outlineVariant.withValues(
-        alpha: kDarkGlassBorderOpacity,
-      ),
       scheme: darkScheme,
     );
   }
@@ -102,7 +89,6 @@ class GlassNavColors {
   final Color surface;
   final Color inactive;
   final Color accent;
-  final Color border;
 
   /// Used inside the glass, so that focus and hover stay visible.
   final ColorScheme scheme;
@@ -228,10 +214,7 @@ class FloatingNavSurface extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Material(
           color: colors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: borderRadius,
-            side: BorderSide(color: colors.border),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: borderRadius),
           clipBehavior: Clip.antiAlias,
           child: Theme(
             data: Theme.of(context).copyWith(colorScheme: colors.scheme),
@@ -250,16 +233,7 @@ class FloatingNavSurface extends StatelessWidget {
     final surface = Material(
       color: blur ? color.withValues(alpha: kBlurredNavOpacity) : color,
       elevation: blur ? 0 : 3,
-      shape: RoundedRectangleBorder(
-        borderRadius: borderRadius,
-        side: BorderSide(
-          color: scheme.brightness == Brightness.dark
-              ? scheme.outlineVariant.withValues(
-                  alpha: kSolidDarkNavBorderOpacity,
-                )
-              : scheme.outlineVariant,
-        ),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: borderRadius),
       clipBehavior: Clip.antiAlias,
       child: child,
     );
