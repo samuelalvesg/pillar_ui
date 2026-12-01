@@ -87,7 +87,8 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
   /// side. `null` (default) keeps the narrow rail at every width.
   final double? extendedRailBreakpoint;
 
-  /// Ctrl+Tab / Ctrl+Shift+Tab cycle the destinations and
+  /// Alt+Right / Alt+Left on web (Ctrl+Tab / Ctrl+Shift+Tab on native)
+  /// cycle the destinations and
   /// [shortcutModifier]+1..9 jump to one of the first nine.
   final bool enableKeyboardShortcuts;
 

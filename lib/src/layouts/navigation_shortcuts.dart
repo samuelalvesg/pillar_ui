@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,8 +12,9 @@ enum NavigationShortcutModifier {
   control,
 }
 
-/// Keyboard navigation of the shell: Ctrl+Tab / Ctrl+Shift+Tab cycle through
-/// the destinations (wrapping), and `modifier`+1..9 jump straight to one.
+/// Keyboard navigation of the shell: Alt+Right / Alt+Left (Ctrl+Tab /
+/// Ctrl+Shift+Tab on native platforms; browsers keep Ctrl+Tab for their own
+/// tabs) cycle through the destinations (wrapping), and `modifier`+1..9 jump straight to one.
 /// Also gives the shell a reading-order focus group, so Tab walks the visible
 /// screen top to bottom and then the navigation.
 ///
@@ -55,6 +57,13 @@ class NavShortcutsState extends State<NavShortcuts> {
     LogicalKeyboardKey.digit9,
   ];
 
+  static final _next = kIsWeb
+      ? LogicalKeyboardKey.arrowRight
+      : LogicalKeyboardKey.tab;
+  static final _previous = kIsWeb
+      ? LogicalKeyboardKey.arrowLeft
+      : LogicalKeyboardKey.tab;
+
   final _scope = FocusScopeNode(debugLabel: 'NavShortcuts');
 
   @override
@@ -76,14 +85,10 @@ class NavShortcutsState extends State<NavShortcuts> {
     final alt = widget.modifier == NavigationShortcutModifier.alt;
     return CallbackShortcuts(
       bindings: {
-        SingleActivator(LogicalKeyboardKey.tab, control: true): () =>
+        SingleActivator(_next, alt: kIsWeb, control: !kIsWeb): () =>
             _select((current + 1) % count),
-        SingleActivator(
-          LogicalKeyboardKey.tab,
-          control: true,
-          shift: true,
-        ): () =>
-            _select((current - 1 + count) % count),
+        SingleActivator(_previous, alt: kIsWeb, control: !kIsWeb, shift: !kIsWeb):
+            () => _select((current - 1 + count) % count),
         for (var i = 0; i < count && i < _digits.length; i++)
           SingleActivator(_digits[i], alt: alt, control: !alt): () =>
               _select(i),

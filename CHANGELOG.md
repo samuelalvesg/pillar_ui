@@ -1,3 +1,9 @@
+## Unreleased
+
+**Visible behaviour change**
+
+* Web: the destinations cycle with `Alt+ArrowRight` / `Alt+ArrowLeft`; `Ctrl+Tab` / `Ctrl+Shift+Tab` stay on native platforms only (browsers keep them for their own tabs). `enableKeyboardShortcuts: false` still turns every shortcut off.
+
 ## 0.1.0-alpha.3
 
 **Visible behaviour change**
