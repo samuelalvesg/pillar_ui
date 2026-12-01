@@ -52,6 +52,10 @@ const kLightGlassNavOpacity = 0.88;
 /// close to the glass surface.
 const kDarkGlassBorderOpacity = 0.2;
 
+/// Share of `outlineVariant` kept for the solid pill's border in the dark
+/// theme, which is too strong at full strength.
+const kSolidDarkNavBorderOpacity = 0.5;
+
 /// The colours of the glass for the current theme.
 class GlassNavColors {
   const GlassNavColors._({
@@ -248,7 +252,13 @@ class FloatingNavSurface extends StatelessWidget {
       elevation: blur ? 0 : 3,
       shape: RoundedRectangleBorder(
         borderRadius: borderRadius,
-        side: BorderSide(color: scheme.outlineVariant),
+        side: BorderSide(
+          color: scheme.brightness == Brightness.dark
+              ? scheme.outlineVariant.withValues(
+                  alpha: kSolidDarkNavBorderOpacity,
+                )
+              : scheme.outlineVariant,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: child,
