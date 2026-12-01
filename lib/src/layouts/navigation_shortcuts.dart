@@ -22,9 +22,10 @@ NavigationShortcutModifier defaultNavigationShortcutModifier() =>
     ? NavigationShortcutModifier.control
     : NavigationShortcutModifier.alt;
 
-/// Keyboard navigation of the shell: Alt+Right / Alt+Left (Ctrl+Tab /
-/// Ctrl+Shift+Tab on native platforms; browsers keep Ctrl+Tab for their own
-/// tabs) cycle through the destinations (wrapping), and `modifier`+1..9 jump straight to one.
+/// Keyboard navigation of the shell: Alt+] / Alt+[ on web (browsers keep
+/// Alt+Arrow for history and Ctrl+Tab for tabs), Alt+Right / Alt+Left or
+/// Ctrl+Tab / Ctrl+Shift+Tab on native platforms, cycle through the
+/// destinations (wrapping), and `modifier`+1..9 jump straight to one.
 /// Also gives the shell a reading-order focus group, so Tab walks the visible
 /// screen top to bottom and then the navigation.
 ///
@@ -87,25 +88,44 @@ class NavShortcutsState extends State<NavShortcuts> {
     widget.onIndexChanged(index);
   }
 
+  /// Browsers own Alt+Left / Alt+Right (history Back / Forward) and
+  /// Ctrl+Tab (tab switch), so on web the cycle keys are Alt+] / Alt+[.
+  /// Native platforms use Alt+Arrow and Ctrl+Tab / Ctrl+Shift+Tab.
+  Map<ShortcutActivator, VoidCallback> _cycleBindings(
+    bool web,
+    VoidCallback next,
+    VoidCallback previous,
+  ) {
+    if (web) {
+      return {
+        const SingleActivator(LogicalKeyboardKey.bracketRight, alt: true): next,
+        const SingleActivator(LogicalKeyboardKey.bracketLeft, alt: true):
+            previous,
+      };
+    }
+    return {
+      const SingleActivator(LogicalKeyboardKey.arrowRight, alt: true): next,
+      const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): previous,
+      const SingleActivator(LogicalKeyboardKey.tab, control: true): next,
+      const SingleActivator(LogicalKeyboardKey.tab, control: true, shift: true):
+          previous,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!widget.enabled || widget.itemCount == 0) return widget.child;
     final count = widget.itemCount;
     final current = widget.currentIndex;
     final web = widget.isWeb;
-    final next = web ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.tab;
-    final previous = web
-        ? LogicalKeyboardKey.arrowLeft
-        : LogicalKeyboardKey.tab;
     final alt =
         (widget.modifier ?? defaultNavigationShortcutModifier()) ==
         NavigationShortcutModifier.alt;
     return CallbackShortcuts(
       bindings: {
-        SingleActivator(next, alt: web, control: !web): () =>
-            _select((current + 1) % count),
-        SingleActivator(previous, alt: web, control: !web, shift: !web): () =>
-            _select((current - 1 + count) % count),
+        ..._cycleBindings(web, () => _select((current + 1) % count), () {
+          _select((current - 1 + count) % count);
+        }),
         for (var i = 0; i < count && i < _digits.length; i++)
           SingleActivator(_digits[i], alt: alt, control: !alt): () =>
               _select(i),
