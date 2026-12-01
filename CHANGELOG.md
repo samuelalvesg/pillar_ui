@@ -2,6 +2,7 @@
 
 **Visible behaviour change**
 
+* The jump shortcuts (`modifier`+1..9) default to `Control` on macOS, where `Option`+digit types symbols in text fields; every other platform keeps `Alt`. `shortcutModifier` is now nullable: `null` (the default) picks the platform modifier, an explicit value still wins. `enableKeyboardShortcuts: false` still turns them off.
 * Web: the destinations cycle with `Alt+ArrowRight` / `Alt+ArrowLeft`; `Ctrl+Tab` / `Ctrl+Shift+Tab` stay on native platforms only (browsers keep them for their own tabs). `enableKeyboardShortcuts: false` still turns every shortcut off.
 * With more than 5 destinations (`kMaxBottomBarItems`) both scaffolds use the rail even on a compact width, instead of the scrolling bottom bar. 3 to 5 destinations keep the bottom bar. To keep the old bar, pass at most 5 items.
 * `CollapsibleEdgeDrawer` keeps its child mounted when closed: scroll position, typed text and controllers survive a toggle. The closed child is excluded from semantics, focus and touch. Content that relied on being rebuilt on open must now reset itself.

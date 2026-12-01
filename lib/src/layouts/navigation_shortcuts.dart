@@ -1,16 +1,26 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Modifier key of the "jump to destination N" shortcuts.
 enum NavigationShortcutModifier {
   /// Alt+1 .. Alt+9. Works inside browsers, which keep Ctrl+digit for their
-  /// own tabs.
+  /// own tabs. Not usable on macOS, where Option+digit types symbols in text
+  /// fields.
   alt,
 
   /// Ctrl+1 .. Ctrl+9. The desktop-app convention.
   control,
 }
+
+/// The modifier used when the app does not choose one: [NavigationShortcutModifier.control]
+/// on macOS (Option+digit types symbols in text fields, also in a browser
+/// running on a Mac), [NavigationShortcutModifier.alt] everywhere else.
+NavigationShortcutModifier defaultNavigationShortcutModifier() =>
+    defaultTargetPlatform == TargetPlatform.macOS
+    ? NavigationShortcutModifier.control
+    : NavigationShortcutModifier.alt;
 
 /// Keyboard navigation of the shell: Alt+Right / Alt+Left (Ctrl+Tab /
 /// Ctrl+Shift+Tab on native platforms; browsers keep Ctrl+Tab for their own
@@ -34,7 +44,9 @@ class NavShortcuts extends StatefulWidget {
   });
 
   final bool enabled;
-  final NavigationShortcutModifier modifier;
+
+  /// `null` follows [defaultNavigationShortcutModifier].
+  final NavigationShortcutModifier? modifier;
   final int currentIndex;
   final int itemCount;
   final ValueChanged<int> onIndexChanged;
@@ -82,7 +94,9 @@ class NavShortcutsState extends State<NavShortcuts> {
     if (!widget.enabled || widget.itemCount == 0) return widget.child;
     final count = widget.itemCount;
     final current = widget.currentIndex;
-    final alt = widget.modifier == NavigationShortcutModifier.alt;
+    final alt =
+        (widget.modifier ?? defaultNavigationShortcutModifier()) ==
+        NavigationShortcutModifier.alt;
     return CallbackShortcuts(
       bindings: {
         SingleActivator(_next, alt: kIsWeb, control: !kIsWeb): () =>

@@ -38,8 +38,9 @@ class ShellNavigationScaffold extends StatelessWidget {
   /// [shortcutModifier]+1..9 jump to one of the first nine.
   final bool enableKeyboardShortcuts;
 
-  /// Modifier of the jump-to-destination shortcuts.
-  final NavigationShortcutModifier shortcutModifier;
+  /// Modifier of the jump-to-destination shortcuts. `null` (default) picks
+  /// Alt, or Control on macOS where Option+digit types symbols.
+  final NavigationShortcutModifier? shortcutModifier;
 
   /// `false` collapses the bottom bar (for example while reading, in sync
   /// with a header that hides). Ignored when the rail is showing.
@@ -63,7 +64,7 @@ class ShellNavigationScaffold extends StatelessWidget {
     this.railBreakpoint = kDefaultRailBreakpoint,
     this.extendedRailBreakpoint,
     this.enableKeyboardShortcuts = true,
-    this.shortcutModifier = NavigationShortcutModifier.alt,
+    this.shortcutModifier,
     this.bottomBarVisible = true,
     this.navStyle,
   });
