@@ -87,8 +87,13 @@ class NavShortcutsState extends State<NavShortcuts> {
       bindings: {
         SingleActivator(_next, alt: kIsWeb, control: !kIsWeb): () =>
             _select((current + 1) % count),
-        SingleActivator(_previous, alt: kIsWeb, control: !kIsWeb, shift: !kIsWeb):
-            () => _select((current - 1 + count) % count),
+        SingleActivator(
+          _previous,
+          alt: kIsWeb,
+          control: !kIsWeb,
+          shift: !kIsWeb,
+        ): () =>
+            _select((current - 1 + count) % count),
         for (var i = 0; i < count && i < _digits.length; i++)
           SingleActivator(_digits[i], alt: alt, control: !alt): () =>
               _select(i),

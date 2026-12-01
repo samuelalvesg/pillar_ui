@@ -1,22 +1,22 @@
 /// ==============================================
 /// Symmetris - Plataforma Multiutilidades
 /// ==============================================
-/// 
+///
 /// Arquivo: deferred_widget.dart
 /// Módulo: Packages / UI
-/// Descrição: 
-/// 
+/// Descrição:
+///
 /// Autor: Equipe Symmetris
 /// Criado: 25/04/2026
 /// Última Modificação: 25/04/2026
-/// 
+///
 /// Dependências:
-/// 
+///
 /// Premissas:
-///   ✅ 
-/// 
+///   ✅
+///
 /// Edge Cases Conhecidos:
-///   ⚠️ 
+///   ⚠️
 /// ==============================================
 
 import 'package:material_ui/material_ui.dart';
