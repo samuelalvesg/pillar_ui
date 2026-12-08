@@ -82,10 +82,9 @@ class ShellNavigationScaffold extends StatelessWidget {
     // only the chrome around it animates. See [NavBody].
     final navTheme = NavigationTheme.of(context);
     final style = navStyle ?? navTheme.style;
-    // The glass needs the content behind it to have something to blur.
-    final blur =
-        style == NavigationStyle.glass ||
-        (style == NavigationStyle.floating && navTheme.blur);
+    // Only the floating surface is drawn: the content runs behind the bar,
+    // which also gives the glass something to blur.
+    final floating = style != NavigationStyle.docked;
 
     return NavLayout(
       breakpoint: railBreakpoint,
@@ -98,8 +97,9 @@ class ShellNavigationScaffold extends StatelessWidget {
           itemCount: items.length,
           onIndexChanged: onIndexChanged,
           child: Scaffold(
-            extendBody: blur,
+            extendBody: floating,
             body: NavBody(
+              railShadow: style == NavigationStyle.floating,
               showRail: showRail,
               duration: dur,
               rail: NavRail(
@@ -115,6 +115,7 @@ class ShellNavigationScaffold extends StatelessWidget {
               content: validIndex ? navigationShell : const SizedBox.shrink(),
             ),
             bottomNavigationBar: BottomBarSlot(
+              floating: floating,
               showRail: showRail,
               visible: bottomBarVisible,
               duration: dur,

@@ -133,12 +133,31 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
 
   late double _altura = widget.barHeight;
 
-  /// Grows the bar with the user's text scale so the label never clips
-  /// (the extra is the label's own growth).
+  /// Grows the bar with the user's text scale so the label never clips. The
+  /// extra is the growth of the label's line, which is taller than its font
+  /// size: growing by the font size alone overflows at large scales.
   double _alturaEfetiva(BuildContext context) {
-    final base = widget.labelFontSize;
-    return widget.barHeight +
-        (MediaQuery.textScalerOf(context).scale(base) - base);
+    final scaler = MediaQuery.textScalerOf(context);
+    final growth =
+        _labelLineHeight(context, scaler) -
+        _labelLineHeight(context, TextScaler.noScaling);
+    return widget.barHeight + (growth > 0 ? growth : 0);
+  }
+
+  /// The surface's [Material] gives the label `bodyMedium`; the label only
+  /// overrides the font size.
+  double _labelLineHeight(BuildContext context, TextScaler scaler) {
+    final style = (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+        .copyWith(fontSize: widget.labelFontSize);
+    final painter = TextPainter(
+      text: TextSpan(text: 'Ag', style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+    return height;
   }
 
   @override
@@ -288,19 +307,35 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
           kPillNavBarSideMargin,
           kPillNavBarBottomMargin,
         ),
-        child: FloatingNavSurface(
-          blur: widget.blur,
-          glass: widget.style == NavigationStyle.glass,
-          // Half the height or more: the ends are round.
-          borderRadius: const BorderRadius.all(Radius.circular(999)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: kPillNavBarInset),
-            child: child,
+        // The pill hugs its destinations, centred; the window width still
+        // caps it, and then the layout above drops labels or scrolls.
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: _pillWidth),
+            child: FloatingNavSurface(
+              blur: widget.blur,
+              glass: widget.style == NavigationStyle.glass,
+              // Half the height or more: the ends are round.
+              borderRadius: const BorderRadius.all(Radius.circular(999)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: kPillNavBarInset,
+                ),
+                child: child,
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+
+  /// Every destination (and the leading slot) at the labelled item width.
+  double get _pillWidth =>
+      (widget.items.length + (widget.leading != null ? 1 : 0)) *
+          ScrollableBottomNavBar._larguraItem +
+      2 * kPillNavBarInset;
 
   Widget _buildLeading() => SizedBox(
     width: ScrollableBottomNavBar._larguraItem,

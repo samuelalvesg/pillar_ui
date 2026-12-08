@@ -83,7 +83,9 @@ void main() {
 
     final surface = tester.getRect(find.byType(BackdropFilter));
     expect(surface.height, kPillNavBarHeight);
-    expect(surface.left, 20);
+    // Two destinations: the pill hugs them and is centred.
+    expect(surface.center.dx, 180);
+    expect(surface.width, lessThan(360 - 2 * kPillNavBarSideMargin));
     expect(800 - surface.bottom, 16);
     final icon = tester.getRect(find.byIcon(Icons.home));
     final label = tester.getRect(find.text('Home'));

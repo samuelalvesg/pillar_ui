@@ -1,7 +1,13 @@
 ## Unreleased
 
+The next tag is a prerelease, `v0.1.0-alpha.5`; it carries the **Breaking** changes below.
+
 **Visible behaviour change**
 
+* The floating and glass bottom bars are as wide as their destinations (84 dp each, plus the inner padding), centred, so 2 or 3 destinations make a small pill; the window margins still cap the width, and then labels drop or the bar scrolls as before. `kPillNavBarHeight` is 48 (was 56), the Material touch target.
+* With `floating` and `glass`, the content runs behind the bottom bar (`extendBody`), so only the pill is drawn and the area beside it shows the content, with or without blur. Scrollables get the bar's height as bottom padding, so the last item still scrolls clear of it. Hiding the bar (`bottomBarVisible: false`) or switching to the rail runs in two halves of the scaffold's motion duration (300 ms in `AdaptiveNavigationScaffold`, 280 ms in `ShellNavigationScaffold`, the same totals as before): first the pill slides down and fades while the content stays put, then the content's bottom padding shrinks gradually to zero, so a list at its end eases down instead of jumping. Showing runs the same steps backwards, and a flip midway reverses from where it is. While hidden or leaving, the pill takes no taps, focus or screen-reader focus. With reduced motion both steps are a cut. `docked` is unchanged.
+* The bottom bar grows with large text by the label's real line height, not its font size, so the label no longer overflows at text scale 3.0.
+* The floating and glass rails are attached to the window edge again, full height and square, with no margin and no border. The floating rail keeps its colours and the content starts right at its edge; a soft shade, 8 dp wide, is drawn over the content's leading edge (mirrored in right-to-left, ignored by touch and screen readers), stronger on dark themes (`kFloatingRailShadowWidth`, `kFloatingRailShadowOpacityLight`, `kFloatingRailShadowOpacityDark`, exported). The glass rail has no shade.
 * Navigation bars and rails (solid and glass, light and dark) no longer draw a border; the surface, shadow and blur are unchanged. This replaces the softer dark borders and `kSolidDarkNavBorderOpacity` / `kDarkGlassBorderOpacity` (removed).
 * The jump shortcuts (`modifier`+1..9) default to `Control` on macOS, where `Option`+digit types symbols in text fields; every other platform keeps `Alt`. `shortcutModifier` is now nullable: `null` (the default) picks the platform modifier, an explicit value still wins. `enableKeyboardShortcuts: false` still turns them off.
 * Web: the destinations cycle with `Alt+]` (next) and `Alt+[` (previous). This replaces the earlier `Alt+ArrowRight` / `Alt+ArrowLeft` on web, which are the browser's Forward and Back keys; no Alt+Arrow is bound on web. Native platforms cycle with `Alt+ArrowRight` / `Alt+ArrowLeft` and keep `Ctrl+Tab` / `Ctrl+Shift+Tab`. `enableKeyboardShortcuts: false` still turns every shortcut off.
@@ -13,6 +19,7 @@
 
 **Breaking**
 
+* `kFloatingRailMargin` and `kFloatingRailRadius` are removed: the floating rail has neither any more. Code that used them for its own surfaces can use `0` and `BorderRadius.zero`.
 * `pubspec.yaml` now requires `flutter: ">=3.50.0"` (it said `>=1.17.0`; the package already needs `material_ui`, which ships with Flutter 3.50). Apps on older Flutter fail at `pub get` instead of at compile time.
 * `DeferredWidget` no longer runs `builder` when `loader` throws: it shows an `ErrorContainerWidget` with a retry that re-runs `loader`. It has three new required parameters: `loadingLabel` (spoken name of the spinner), `errorMessage` and `retryLabel`. Migrate by passing the three texts, in your app's language, wherever `DeferredWidget(...)` is built.
 * `CollapsibleEdgeDrawer.toggleTooltip` is now a required `String` (it defaulted to `null`, which left the edge tab without a spoken name). Migrate by passing `toggleTooltip: '<your label>'`.

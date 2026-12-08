@@ -181,10 +181,9 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
 
     final navTheme = NavigationTheme.of(context);
     final style = navStyle ?? navTheme.style;
-    // The glass needs the content behind it to have something to blur.
-    final blur =
-        style == NavigationStyle.glass ||
-        (style == NavigationStyle.floating && navTheme.blur);
+    // Only the floating surface is drawn: the content runs behind the bar,
+    // which also gives the glass something to blur.
+    final floating = style != NavigationStyle.docked;
 
     return NavLayout(
       breakpoint: railBreakpoint,
@@ -197,9 +196,10 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
           itemCount: items.length,
           onIndexChanged: onIndexChanged,
           child: Scaffold(
-            extendBody: blur,
+            extendBody: floating,
             appBar: _buildAppBar(),
             body: NavBody(
+              railShadow: style == NavigationStyle.floating,
               showRail: showRail,
               duration: dur,
               rail: NavRail(
@@ -216,6 +216,7 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
               content: _buildAnimatedContent(context),
             ),
             bottomNavigationBar: BottomBarSlot(
+              floating: floating,
               showRail: showRail,
               visible: bottomBarVisible,
               duration: dur,
