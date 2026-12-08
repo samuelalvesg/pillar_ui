@@ -48,7 +48,7 @@ A barra e o rail são flutuantes por padrão. O estilo se escolhe no tema, em um
 
 | Estilo | Como escolher |
 |---|---|
-| Sólido, nas cores do tema (padrão): barra em pílula baixa, rail perto das bordas | nada a fazer |
+| Sólido, nas cores do tema (padrão): barra em pílula baixa sobre o conteúdo, da largura dos itens; rail preso à lateral, reto, com sombra leve do lado do conteúdo | nada a fazer |
 | Vidro com desfoque | `NavigationTheme(style: NavigationStyle.glass)` |
 | Preso à borda, como antes | `NavigationTheme(style: NavigationStyle.docked)` |
 
@@ -58,6 +58,8 @@ AppTheme.light(extensions: const [
 ]);
 ```
 
+- Esconder ou mostrar a barra flutuante (`bottomBarVisible`) muda aos poucos o espaço inferior que o conteúdo recebe (`MediaQuery.padding.bottom`). Isso muda as métricas de rolagem e pode mover a lista sozinha, por exemplo num texto curto parado no fim. Quem esconde a barra conforme a rolagem deve tratar como intenção do usuário só o arrasto (`ScrollUpdateNotification.dragDetails != null` ou `UserScrollNotification`), nunca uma mudança de métricas nem uma rolagem feita pelo app (`jumpTo`/`animateTo`, rolagem automática); senão a barra abre e fecha sozinha.
+- Rótulos da barra inferior: até uns 12 caracteres. Cada destino tem 84 dp; um rótulo mais longo termina em reticências, e o nome completo continua no tooltip e no leitor de tela.
 - `AdaptiveNavigationItem.selectedIcon` define o ícone preenchido do destino selecionado.
 - `TopBannerHost` e `TopBannerController` mostram avisos no topo da tela.
 - O custo de quadro do desfoque não foi medido.

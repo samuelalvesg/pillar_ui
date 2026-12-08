@@ -7,8 +7,9 @@ enum NavigationStyle {
   /// Attached to the window edge.
   docked,
 
-  /// A solid rounded surface with a margin around it, in the colours of the
-  /// theme. The bar is a low pill. This is the default.
+  /// A solid surface in the colours of the theme. The bar is a low pill over
+  /// the content, as wide as its destinations; the rail is attached to the
+  /// window edge, with a shadow on its content side. This is the default.
   floating,
 
   /// The same shape as a glass, with the content blurred behind the bar.
@@ -27,7 +28,8 @@ Color floatingNavAccent(ColorScheme scheme) =>
     : scheme.primary;
 
 /// The floating bar is a low pill: its height, margins and inner side padding.
-const kPillNavBarHeight = 56.0;
+/// 48 keeps the Material and WCAG touch target with the icon over the label.
+const kPillNavBarHeight = 48.0;
 const kPillNavBarSideMargin = 20.0;
 const kPillNavBarBottomMargin = 16.0;
 const kPillNavBarInset = 8.0;
@@ -171,13 +173,11 @@ class NavigationTheme extends ThemeExtension<NavigationTheme> {
 /// Margin around a floating bar or rail.
 const kFloatingNavMargin = 12.0;
 
-/// Space beside a floating rail for its shadow.
-const kFloatingNavShadowRoom = 8.0;
-
-/// The floating rail sits close to the window edges, with softer corners than
-/// the pill bar.
-const kFloatingRailMargin = 6.0;
-const kFloatingRailRadius = BorderRadius.all(Radius.circular(16));
+/// The shade a floating rail casts on the content: its width and its
+/// strongest opacity. Dark surfaces need a darker shade to show at all.
+const kFloatingRailShadowWidth = 8.0;
+const kFloatingRailShadowOpacityLight = 0.12;
+const kFloatingRailShadowOpacityDark = 0.28;
 
 /// Space inside the floating rail, above and below the items, for the glow of
 /// the selected one.
@@ -195,6 +195,7 @@ class FloatingNavSurface extends StatelessWidget {
     this.blur = false,
     this.glass = false,
     this.borderRadius = radius,
+    this.elevation = 3,
   });
 
   final Widget child;
@@ -205,6 +206,10 @@ class FloatingNavSurface extends StatelessWidget {
   final BorderRadius borderRadius;
 
   static const radius = BorderRadius.all(Radius.circular(21));
+
+  /// Elevation of the solid surface. The glass and the blurred surface have
+  /// none.
+  final double elevation;
 
   Widget _glass(BuildContext context) {
     final colors = GlassNavColors.of(context);
@@ -232,7 +237,7 @@ class FloatingNavSurface extends StatelessWidget {
     final color = scheme.surfaceContainer;
     final surface = Material(
       color: blur ? color.withValues(alpha: kBlurredNavOpacity) : color,
-      elevation: blur ? 0 : 3,
+      elevation: blur ? 0 : elevation,
       shape: RoundedRectangleBorder(borderRadius: borderRadius),
       clipBehavior: Clip.antiAlias,
       child: child,

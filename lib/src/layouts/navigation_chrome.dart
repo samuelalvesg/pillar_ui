@@ -54,25 +54,14 @@ class NavRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (style == NavigationStyle.docked) return _rail(context);
-    return SafeArea(
-      right: false,
+    // Flat: its shadow is drawn over the content by [NavBody].
+    return FloatingNavSurface(
+      glass: style == NavigationStyle.glass,
+      borderRadius: BorderRadius.zero,
+      elevation: 0,
       child: Padding(
-        // The right side leaves room for the shadow, which the size animation
-        // would otherwise clip.
-        padding: const EdgeInsets.fromLTRB(
-          kFloatingRailMargin,
-          kFloatingRailMargin,
-          kFloatingNavShadowRoom,
-          kFloatingRailMargin,
-        ),
-        child: FloatingNavSurface(
-          glass: style == NavigationStyle.glass,
-          borderRadius: kFloatingRailRadius,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: kFloatingRailInset),
-            child: _rail(context),
-          ),
-        ),
+        padding: const EdgeInsets.symmetric(vertical: kFloatingRailInset),
+        child: _rail(context),
       ),
     );
   }
@@ -165,12 +154,18 @@ class NavBody extends StatelessWidget {
     required this.duration,
     required this.rail,
     required this.content,
+    this.railShadow = false,
   });
 
   final bool showRail;
   final Duration duration;
   final Widget rail;
   final Widget content;
+
+  /// Shade the content's leading edge while the rail shows. The shadow lives
+  /// inside the content, not beside the rail: the rail's size animation would
+  /// clip it, and the content, painted after the rail, would cover it.
+  final bool railShadow;
 
   @override
   Widget build(BuildContext context) {
@@ -186,8 +181,60 @@ class NavBody extends StatelessWidget {
             child: showRail ? rail : const SizedBox.shrink(),
           ),
         ),
-        Expanded(child: content),
+        Expanded(
+          // Always a Stack, so that [content] keeps its place in the tree
+          // when the shadow comes and goes.
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              content,
+              if (railShadow)
+                PositionedDirectional(
+                  start: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: kFloatingRailShadowWidth,
+                  child: IgnorePointer(
+                    child: ExcludeSemantics(
+                      child: AnimatedOpacity(
+                        duration: duration,
+                        opacity: showRail ? 1 : 0,
+                        child: const RailEdgeShadow(),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ],
+    );
+  }
+}
+
+/// The soft shade a floating rail casts on the content beside it, fading
+/// away from the rail (mirrored in right-to-left).
+class RailEdgeShadow extends StatelessWidget {
+  const RailEdgeShadow({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final alpha = theme.brightness == Brightness.dark
+        ? kFloatingRailShadowOpacityDark
+        : kFloatingRailShadowOpacityLight;
+    final shadow = theme.colorScheme.shadow;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: AlignmentDirectional.centerStart,
+          end: AlignmentDirectional.centerEnd,
+          colors: [
+            shadow.withValues(alpha: alpha),
+            shadow.withValues(alpha: 0),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -200,6 +247,7 @@ class BottomBarSlot extends StatelessWidget {
     required this.visible,
     required this.duration,
     required this.bar,
+    this.floating = false,
   });
 
   final bool showRail;
@@ -207,13 +255,114 @@ class BottomBarSlot extends StatelessWidget {
   final Duration duration;
   final Widget bar;
 
+  /// The bar floats over the content, so the slot is transparent and only
+  /// sets the content's bottom padding: see [_FloatingBarSlot].
+  final bool floating;
+
   @override
   Widget build(BuildContext context) {
+    final shown = !showRail && visible;
+    if (floating) {
+      return _FloatingBarSlot(shown: shown, duration: duration, bar: bar);
+    }
     return AnimatedSizeOrCut(
       duration: duration,
       curve: AppMotion.standard,
       alignment: Alignment.topCenter,
-      child: showRail || !visible ? const SizedBox.shrink() : bar,
+      child: shown ? bar : const SizedBox.shrink(),
+    );
+  }
+}
+
+/// Hides in two phases so the content never jumps: first the pill slides
+/// down and fades while the slot keeps its height; then the slot, which the
+/// scaffold hands to the content as bottom padding, shrinks to nothing and the
+/// bar unmounts. Showing runs the same steps backwards. One controller drives
+/// both, so a flip midway reverses from where it is.
+class _FloatingBarSlot extends StatefulWidget {
+  const _FloatingBarSlot({
+    required this.shown,
+    required this.duration,
+    required this.bar,
+  });
+
+  final bool shown;
+
+  /// The whole hide or show; each phase takes half.
+  final Duration duration;
+  final Widget bar;
+
+  @override
+  State<_FloatingBarSlot> createState() => _FloatingBarSlotState();
+}
+
+class _FloatingBarSlotState extends State<_FloatingBarSlot>
+    with SingleTickerProviderStateMixin {
+  // 1 is shown, 0 is gone: the slot moves in the lower half, the pill in the
+  // upper one.
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: widget.duration,
+    value: widget.shown ? 1 : 0,
+  );
+  late final _space = CurvedAnimation(
+    parent: _controller,
+    curve: const Interval(0, 0.5, curve: AppMotion.standard),
+  );
+  late final _pill = CurvedAnimation(
+    parent: _controller,
+    curve: const Interval(0.5, 1, curve: AppMotion.standard),
+  );
+
+  @override
+  void didUpdateWidget(covariant _FloatingBarSlot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _controller.duration = widget.duration;
+    if (oldWidget.shown == widget.shown) return;
+    if (widget.duration == Duration.zero) {
+      _controller.value = widget.shown ? 1 : 0;
+    } else if (widget.shown) {
+      _controller.forward();
+    } else {
+      _controller.reverse();
+    }
+  }
+
+  @override
+  void dispose() {
+    _space.dispose();
+    _pill.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      child: widget.bar,
+      builder: (context, bar) {
+        if (_controller.value == 0) return const SizedBox.shrink();
+        final pill = _pill.value;
+        final inactive = !widget.shown || pill == 0;
+        return Align(
+          alignment: Alignment.topCenter,
+          heightFactor: _space.value,
+          child: FractionalTranslation(
+            translation: Offset(0, 1 - pill),
+            child: Opacity(
+              opacity: pill,
+              child: IgnorePointer(
+                ignoring: inactive,
+                child: ExcludeSemantics(
+                  excluding: inactive,
+                  child: ExcludeFocus(excluding: inactive, child: bar!),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
