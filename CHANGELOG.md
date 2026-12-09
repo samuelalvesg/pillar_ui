@@ -17,6 +17,14 @@ The next tag is a prerelease, `v0.1.0-alpha.5`; it carries the **Breaking** chan
 * `ShellNavigationScaffold` with an empty `items` renders an empty body; with an out-of-range `currentIndex` it keeps the navigation and shows an empty body. Neither throws.
 * Screen readers announce the badge count with the destination ("Notifications, 3 unread"), in the bar and the rail. `AdaptiveNavigationItem.badgeSemanticsLabel` (optional, `String Function(int)`) localises the count; without it the English pattern "N unread" is used.
 
+**New (additive)**
+
+* `floatingBarBottomMargin`: the gap (dp) between the floating or glass pill and the bottom of the safe area, per app. Set it once in `NavigationTheme(floatingBarBottomMargin: ...)` or per scaffold (`AdaptiveNavigationScaffold`, `ShellNavigationScaffold`, `ScrollableBottomNavBar`), where it wins over the theme. The default is `kPillNavBarBottomMargin` (16), so apps that pass nothing see no change. The pill stays above the system gesture inset, the margin counts in the bottom padding the content gets, and it hides and shows with the pill. The docked bar ignores it.
+
+**Fix**
+
+* With a system bottom inset (gesture bar, home indicator), the content no longer loses its bottom padding when the bottom bar is hidden (`bottomBarVisible: false`, any style) or the rail is showing (any style, both scaffolds). It got 0 and sat under the gesture area; it now gets the inset, and the floating bar's hide eases down to the inset instead of to 0; with `docked` the inset eases in as the bar collapses, so the content moves gradually both ways. In those states the body runs to the window bottom with the inset as padding, also with `docked`. With no inset nothing changes, and a shown docked bar keeps the body above it with no padding, as before.
+
 **Breaking**
 
 * `kFloatingRailMargin` and `kFloatingRailRadius` are removed: the floating rail has neither any more. Code that used them for its own surfaces can use `0` and `BorderRadius.zero`.

@@ -60,3 +60,19 @@ Decision (2026-12-02): do not refactor now; do it later, in its own PR.
 * `floatingActionButton`.
 
 Follow-up: extract the shared chrome into one widget that both scaffolds call, then decide per parameter whether the shell gets it or the difference is intentional. Keep the router-owned `navigationShell` mounted once (see `NavBody`).
+
+## Deferred: scroll-linked bottom bar
+
+Recorded 2026-12-08 (owner idea), not implemented.
+
+Motivation: in Bible With Me the bars toggle all at once (`bottomBarVisible: bool`) when the reader scrolls, and the text jumps. Apps that follow the finger (the bar slides out as the user drags and comes back on a drag the other way, like the browser toolbars on mobile) cannot do it with a boolean.
+
+Proposal: an API that takes a visibility fraction from 0 (gone) to 1 (shown), for example `bottomBarVisibility: double` or a `ValueListenable<double>`, next to the current `bool`, which stays and keeps its two-phase animation.
+
+* The app drives the fraction from user drags only (`ScrollUpdateNotification.dragDetails != null`), never from metric changes or programmatic scrolls, as the README already asks for `bottomBarVisible`. On drag end the app (or a helper) settles to 0 or 1.
+* While the fraction moves, the pill translates and fades, but the slot height and the body's bottom padding stay stable (the full bar height, margin included): changing them on every drag frame changes the scroll metrics under the finger and feeds back into the drag. The padding only changes after the bar settles at 0, through the existing second phase.
+* Reduced motion: the fraction snaps to 0 or 1 (no partial positions); the bar cuts as `bottomBarVisible` already does.
+* At any fraction below 1 the pill takes no taps, focus or screen-reader focus, as in the current hiding phase.
+* Rebuild cost: only the pill's transform and opacity rebuild per frame (a listenable into the slot), never the scaffold or the body.
+
+Related, fixed on 2026-12-08 in the same change as `floatingBarBottomMargin`: with a system bottom inset, the body got 0 bottom padding whenever the bottom bar slot was empty, in every style (floating or glass hidden, docked hidden) and in every rail layout, because a Scaffold with a `bottomNavigationBar` drops the inset from the body and the slot collapsed to 0. Content sat under the gesture area. Now the floating slot keeps the inset as its height (the body already runs behind it), and with `docked` the slot still collapses to 0 while `BottomInsetRestorer` eases the inset back into the body's padding with the same duration and curve, so neither hide nor show moves the body in one frame. Regression tests: `test/src/layouts/nav_bottom_inset_test.dart`. The scroll-linked bar above must keep this: at fraction 0 the body keeps the inset, never 0.
