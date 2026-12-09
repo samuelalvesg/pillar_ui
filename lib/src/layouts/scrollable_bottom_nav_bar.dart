@@ -38,11 +38,13 @@ class ScrollableBottomNavBar extends StatefulWidget {
     this.leading,
     this.style = NavigationStyle.docked,
     this.blur = false,
+    this.floatingBarBottomMargin,
     double? barHeight,
     double? iconPadding,
     double? labelGap,
     double? labelFontSize,
-  }) : barHeight =
+  }) : assert(floatingBarBottomMargin == null || floatingBarBottomMargin >= 0),
+       barHeight =
            barHeight ??
            (style == NavigationStyle.docked
                ? _alturaBarraDefault
@@ -67,6 +69,11 @@ class ScrollableBottomNavBar extends StatefulWidget {
 
   /// Only applies to the floating style.
   final bool blur;
+
+  /// Gap (dp) between the floating or glass pill and the bottom of the safe
+  /// area; `null` follows [NavigationTheme.floatingBarBottomMargin]. The
+  /// docked bar ignores it.
+  final double? floatingBarBottomMargin;
 
   /// Altura total da barra - default [_alturaBarraDefault]. Reduzir
   /// diminui proporcionalmente o espaço em branco acima do ícone/abaixo
@@ -298,14 +305,19 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
         child: SafeArea(top: false, child: child),
       );
     }
+    final bottomMargin =
+        widget.floatingBarBottomMargin ??
+        NavigationTheme.of(context).floatingBarBottomMargin;
+    // The margin is inside the bar's own height, so the floating slot hands
+    // it to the body as bottom padding and hides it with the pill.
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           kPillNavBarSideMargin,
           0,
           kPillNavBarSideMargin,
-          kPillNavBarBottomMargin,
+          bottomMargin,
         ),
         // The pill hugs its destinations, centred; the window width still
         // caps it, and then the layout above drops labels or scrolls.

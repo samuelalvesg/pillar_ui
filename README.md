@@ -59,6 +59,7 @@ AppTheme.light(extensions: const [
 ```
 
 - Esconder ou mostrar a barra flutuante (`bottomBarVisible`) muda aos poucos o espaço inferior que o conteúdo recebe (`MediaQuery.padding.bottom`). Isso muda as métricas de rolagem e pode mover a lista sozinha, por exemplo num texto curto parado no fim. Quem esconde a barra conforme a rolagem deve tratar como intenção do usuário só o arrasto (`ScrollUpdateNotification.dragDetails != null` ou `UserScrollNotification`), nunca uma mudança de métricas nem uma rolagem feita pelo app (`jumpTo`/`animateTo`, rolagem automática); senão a barra abre e fecha sozinha.
+- Distância da pílula até a borda de baixo: `NavigationTheme(floatingBarBottomMargin: 11)` vale para o app inteiro; `floatingBarBottomMargin` no scaffold vence o tema. O padrão é 16 (`kPillNavBarBottomMargin`), então quem não passa nada não vê mudança. A distância conta a partir da área segura (a pílula nunca entra na faixa de gestos do sistema), entra no espaço inferior que o conteúdo recebe e some junto com a barra. O estilo `docked` ignora.
 - Rótulos da barra inferior: até uns 12 caracteres. Cada destino tem 84 dp; um rótulo mais longo termina em reticências, e o nome completo continua no tooltip e no leitor de tela.
 - `AdaptiveNavigationItem.selectedIcon` define o ícone preenchido do destino selecionado.
 - `TopBannerHost` e `TopBannerController` mostram avisos no topo da tela.
