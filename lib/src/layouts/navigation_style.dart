@@ -29,6 +29,8 @@ Color floatingNavAccent(ColorScheme scheme) =>
 
 /// The floating bar is a low pill: its height, margins and inner side padding.
 /// 48 keeps the Material and WCAG touch target with the icon over the label.
+/// [kPillNavBarBottomMargin] is the default of
+/// [NavigationTheme.floatingBarBottomMargin].
 const kPillNavBarHeight = 48.0;
 const kPillNavBarSideMargin = 20.0;
 const kPillNavBarBottomMargin = 16.0;
@@ -140,9 +142,15 @@ class NavigationTheme extends ThemeExtension<NavigationTheme> {
     this.style = NavigationStyle.floating,
     this.blur = false,
     this.glassTone = GlassNavTone.dark,
-  });
+    this.floatingBarBottomMargin = kPillNavBarBottomMargin,
+  }) : assert(floatingBarBottomMargin >= 0);
 
   final NavigationStyle style;
+
+  /// Gap (dp) between the floating or glass pill and the bottom of the safe
+  /// area: the pill always stays above the system gesture inset. The docked
+  /// bar ignores it. A scaffold's `floatingBarBottomMargin` overrides it.
+  final double floatingBarBottomMargin;
 
   /// Only applies to [NavigationStyle.glass].
   final GlassNavTone glassTone;
@@ -159,15 +167,28 @@ class NavigationTheme extends ThemeExtension<NavigationTheme> {
     NavigationStyle? style,
     bool? blur,
     GlassNavTone? glassTone,
+    double? floatingBarBottomMargin,
   }) => NavigationTheme(
     style: style ?? this.style,
     blur: blur ?? this.blur,
     glassTone: glassTone ?? this.glassTone,
+    floatingBarBottomMargin:
+        floatingBarBottomMargin ?? this.floatingBarBottomMargin,
   );
 
   @override
-  NavigationTheme lerp(ThemeExtension<NavigationTheme>? other, double t) =>
-      other is NavigationTheme && t >= 0.5 ? other : this;
+  NavigationTheme lerp(ThemeExtension<NavigationTheme>? other, double t) {
+    if (other is! NavigationTheme) return this;
+    // Enums and the blur switch at the midpoint; the margin is a length and
+    // eases with the theme animation.
+    return (t >= 0.5 ? other : this).copyWith(
+      floatingBarBottomMargin: lerpDouble(
+        floatingBarBottomMargin,
+        other.floatingBarBottomMargin,
+        t,
+      ),
+    );
+  }
 }
 
 /// Margin around a floating bar or rail.

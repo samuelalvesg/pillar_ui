@@ -103,6 +103,12 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
   /// Docked or floating bar and rail; `null` follows [NavigationTheme].
   final NavigationStyle? navStyle;
 
+  /// Gap (dp) between the floating or glass pill and the bottom of the safe
+  /// area, so the pill stays above the system gesture inset; `null` follows
+  /// [NavigationTheme.floatingBarBottomMargin] (16 by default). Included in
+  /// the bottom padding the body gets. The docked bar ignores it.
+  final double? floatingBarBottomMargin;
+
   const AdaptiveNavigationScaffold({
     super.key,
     required this.items,
@@ -127,6 +133,7 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
     this.shortcutModifier,
     this.bottomBarVisible = true,
     this.navStyle,
+    this.floatingBarBottomMargin,
   }) : assert(
          items.length == 0 ||
              (currentIndex >= 0 && currentIndex < items.length),
@@ -198,22 +205,27 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
           child: Scaffold(
             extendBody: floating,
             appBar: _buildAppBar(),
-            body: NavBody(
-              railShadow: style == NavigationStyle.floating,
-              showRail: showRail,
+            body: BottomInsetRestorer(
+              active: !floating && (showRail || !bottomBarVisible),
+              inset: MediaQuery.paddingOf(context).bottom,
               duration: dur,
-              rail: NavRail(
-                style: style,
-                items: items,
-                selectedIndex: highlight,
-                onSelected: onIndexChanged,
-                extendedBreakpoint: extendedRailBreakpoint,
-                leading: navLeading,
-                minWidth: navRailMinWidth,
-                labelMaxWidth: navRailLabelMaxWidth,
-                labelFontSize: navLabelFontSize,
+              child: NavBody(
+                railShadow: style == NavigationStyle.floating,
+                showRail: showRail,
+                duration: dur,
+                rail: NavRail(
+                  style: style,
+                  items: items,
+                  selectedIndex: highlight,
+                  onSelected: onIndexChanged,
+                  extendedBreakpoint: extendedRailBreakpoint,
+                  leading: navLeading,
+                  minWidth: navRailMinWidth,
+                  labelMaxWidth: navRailLabelMaxWidth,
+                  labelFontSize: navLabelFontSize,
+                ),
+                content: _buildAnimatedContent(context),
               ),
-              content: _buildAnimatedContent(context),
             ),
             bottomNavigationBar: BottomBarSlot(
               floating: floating,
@@ -222,6 +234,7 @@ class AdaptiveNavigationScaffold extends StatelessWidget {
               duration: dur,
               bar: ScrollableBottomNavBar(
                 blur: navTheme.blur,
+                floatingBarBottomMargin: floatingBarBottomMargin,
                 style: style,
                 items: items,
                 currentIndex: highlight,

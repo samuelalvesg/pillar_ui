@@ -239,7 +239,59 @@ class RailEdgeShadow extends StatelessWidget {
   }
 }
 
-/// Slot of the bottom bar: it collapses when the rail takes over.
+/// Gives the body back the bottom system inset while a docked bottom bar is
+/// hidden or the rail shows.
+///
+/// A Scaffold with a `bottomNavigationBar` drops the inset from the body's
+/// padding, expecting the bar to cover it; with the docked slot empty nothing
+/// does, and content would sit under the gesture area. The padding eases in
+/// with the same duration and curve as the slot's collapse, so the bottom of
+/// the padded area moves continuously, never in one frame. Always in the
+/// tree, so the body keeps its state when [active] flips.
+class BottomInsetRestorer extends StatelessWidget {
+  const BottomInsetRestorer({
+    super.key,
+    required this.active,
+    required this.inset,
+    required this.duration,
+    required this.child,
+  });
+
+  final bool active;
+
+  /// Bottom system inset, read above the Scaffold.
+  final double inset;
+  final Duration duration;
+  final Widget child;
+
+  Widget _pad(BuildContext context, double t, Widget? child) {
+    final data = MediaQuery.of(context);
+    return MediaQuery(
+      data: data.copyWith(
+        padding: data.padding.copyWith(bottom: data.padding.bottom + inset * t),
+      ),
+      child: child!,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final target = active ? 1.0 : 0.0;
+    if (duration == Duration.zero) return _pad(context, target, child);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: target),
+      duration: duration,
+      curve: AppMotion.standard,
+      builder: _pad,
+      child: child,
+    );
+  }
+}
+
+/// Slot of the bottom bar: it collapses when the rail takes over or the bar
+/// hides. The floating slot keeps the bottom system inset as its height, so
+/// the body running behind it keeps the inset as padding; the docked one
+/// collapses to nothing and [BottomInsetRestorer] hands the inset back.
 class BottomBarSlot extends StatelessWidget {
   const BottomBarSlot({
     super.key,
@@ -263,7 +315,12 @@ class BottomBarSlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final shown = !showRail && visible;
     if (floating) {
-      return _FloatingBarSlot(shown: shown, duration: duration, bar: bar);
+      return _FloatingBarSlot(
+        shown: shown,
+        duration: duration,
+        inset: MediaQuery.paddingOf(context).bottom,
+        bar: bar,
+      );
     }
     return AnimatedSizeOrCut(
       duration: duration,
@@ -276,17 +333,21 @@ class BottomBarSlot extends StatelessWidget {
 
 /// Hides in two phases so the content never jumps: first the pill slides
 /// down and fades while the slot keeps its height; then the slot, which the
-/// scaffold hands to the content as bottom padding, shrinks to nothing and the
-/// bar unmounts. Showing runs the same steps backwards. One controller drives
-/// both, so a flip midway reverses from where it is.
+/// scaffold hands to the content as bottom padding, shrinks to the bottom
+/// system inset and the bar unmounts. Showing runs the same steps backwards.
+/// One controller drives both, so a flip midway reverses from where it is.
 class _FloatingBarSlot extends StatefulWidget {
   const _FloatingBarSlot({
     required this.shown,
     required this.duration,
+    required this.inset,
     required this.bar,
   });
 
   final bool shown;
+
+  /// Bottom system inset: the slot never shrinks below it.
+  final double inset;
 
   /// The whole hide or show; each phase takes half.
   final Duration duration;
@@ -340,23 +401,35 @@ class _FloatingBarSlotState extends State<_FloatingBarSlot>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _controller,
-      child: widget.bar,
+      child: MediaQuery.removePadding(
+        context: context,
+        removeBottom: true,
+        child: widget.bar,
+      ),
       builder: (context, bar) {
-        if (_controller.value == 0) return const SizedBox.shrink();
+        final inset = widget.inset;
+        if (_controller.value == 0) {
+          return SizedBox(width: double.infinity, height: inset);
+        }
         final pill = _pill.value;
         final inactive = !widget.shown || pill == 0;
-        return Align(
-          alignment: Alignment.topCenter,
-          heightFactor: _space.value,
-          child: FractionalTranslation(
-            translation: Offset(0, 1 - pill),
-            child: Opacity(
-              opacity: pill,
-              child: IgnorePointer(
-                ignoring: inactive,
-                child: ExcludeSemantics(
-                  excluding: inactive,
-                  child: ExcludeFocus(excluding: inactive, child: bar!),
+        // The inset is laid out here, outside the part that shrinks, so the
+        // slot eases from the full bar down to the inset.
+        return Padding(
+          padding: EdgeInsets.only(bottom: inset),
+          child: Align(
+            alignment: Alignment.topCenter,
+            heightFactor: _space.value,
+            child: FractionalTranslation(
+              translation: Offset(0, 1 - pill),
+              child: Opacity(
+                opacity: pill,
+                child: IgnorePointer(
+                  ignoring: inactive,
+                  child: ExcludeSemantics(
+                    excluding: inactive,
+                    child: ExcludeFocus(excluding: inactive, child: bar!),
+                  ),
                 ),
               ),
             ),
