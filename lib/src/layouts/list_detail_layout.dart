@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../themes/app_motion.dart';
 import 'window_class.dart';
 
 /// Which panes a [ListDetailLayout] shows.
@@ -75,8 +76,10 @@ PaneLayout decidePanes({
 ///   width.
 /// - Below 840 dp (compact and medium) one pane shows: the [detail] when
 ///   given, else the [list]. Medium is one pane because two panes at medium
-///   need a reason (section 1, window class table). The change is a cut, which
-///   is also what reduced motion asks for.
+///   need a reason (section 1, window class table). The detail slides in from
+///   the end edge (and back out on Back) over [AppMotion.medium]; with reduced
+///   motion it is a cut. Focus moves to the detail when it opens and returns
+///   to the list row that had it when the detail closes.
 /// - From 840 dp the [list] keeps [listWidth] and the detail takes the rest,
 ///   never less than [minDetailWidth]. 360 and 480 dp are project choices, not
 ///   Material numbers (SKILL.md section 1, pane widths).
@@ -153,6 +156,15 @@ class ListDetailLayout extends StatefulWidget {
 class _ListDetailLayoutState extends State<ListDetailLayout> {
   late bool _supportingOpen = widget.supportingInitiallyOpen;
 
+  // Single-pane mode of the last build; focus handoff only applies there.
+  bool _single = false;
+
+  // Detail kept alive while it slides out after Back.
+  Widget? _lastDetail;
+
+  // List focus owner captured when a detail opens, restored on Back.
+  FocusNode? _listFocusBeforeDetail;
+
   final _listScope = FocusScopeNode(debugLabel: 'list pane');
   final _detailScope = FocusScopeNode(debugLabel: 'detail pane');
   final _supportScope = FocusScopeNode(debugLabel: 'supporting pane');
@@ -168,12 +180,42 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
     super.dispose();
   }
 
+  @override
+  void didUpdateWidget(ListDetailLayout oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final opened = oldWidget.detail == null && widget.detail != null;
+    final closed = oldWidget.detail != null && widget.detail == null;
+    if (!_single || (!opened && !closed)) return;
+    if (opened) {
+      _listFocusBeforeDetail = _listScope.hasFocus
+          ? FocusManager.instance.primaryFocus
+          : null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _focusPane(_detailScope);
+      });
+    } else {
+      final previous = _listFocusBeforeDetail;
+      _listFocusBeforeDetail = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        if (previous != null && previous.context != null) {
+          previous.requestFocus();
+        }
+        if (!_listScope.hasFocus) _focusPane(_listScope);
+      });
+    }
+  }
+
+  void _focusPane(FocusScopeNode scope) {
+    scope.requestFocus();
+    if (scope.focusedChild == null) scope.nextFocus();
+  }
+
   void _cyclePane(List<FocusScopeNode> visible, int step) {
     if (visible.length < 2) return;
     final current = visible.indexWhere((n) => n.hasFocus);
     final next = visible[(current + step + visible.length) % visible.length];
-    next.requestFocus();
-    if (next.focusedChild == null) next.nextFocus();
+    _focusPane(next);
   }
 
   @override
@@ -191,65 +233,87 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
           supportingOpen: _supportingOpen,
         );
         final twoPanes = panes.showList && panes.showDetail;
+        _single = !twoPanes;
+        if (widget.detail != null) _lastDetail = widget.detail;
         final supportW = !panes.showSupportingToggle
             ? 0.0
             : panes.showSupporting
             ? widget.supportingWidth
             : _target;
-        final listW = !panes.showList
-            ? 0.0
-            : twoPanes
-            ? widget.listWidth.clamp(
-                0.0,
-                (total - supportW - widget.minDetailWidth).clamp(0.0, total),
-              )
-            : total;
-        final detailW = panes.showDetail
-            ? (total - listW - supportW).clamp(0.0, total)
-            : 0.0;
+        final twoListW = widget.listWidth.clamp(
+          0.0,
+          (total - supportW - widget.minDetailWidth).clamp(0.0, total),
+        );
         final visible = <FocusScopeNode>[
           if (panes.showList) _listScope,
           if (panes.showDetail) _detailScope,
           if (panes.showSupporting) _supportScope,
         ];
-        return CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.f6): () =>
-                _cyclePane(visible, 1),
-            const SingleActivator(LogicalKeyboardKey.f6, shift: true): () =>
-                _cyclePane(visible, -1),
-            if (twoPanes && widget.detail != null)
-              const SingleActivator(LogicalKeyboardKey.escape): () =>
-                  widget.onCloseDetail?.call(),
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(end: widget.detail != null ? 1 : 0),
+          duration: AppMotion.duration(context, AppMotion.medium),
+          curve: AppMotion.standard,
+          builder: (context, p, _) {
+            // `p` is 0 on the list and 1 on the detail; only the single-pane
+            // layout reads it, as the slide progress.
+            final listW = twoPanes ? twoListW : total * (1 - p);
+            final detailW = twoPanes
+                ? (total - twoListW - supportW).clamp(0.0, total)
+                : total * p;
+            final listVisible = twoPanes ? panes.showList : p < 1;
+            final detailVisible = twoPanes ? panes.showDetail : p > 0;
+            final detail =
+                widget.detail ??
+                (!twoPanes && p > 0 ? _lastDetail : widget.emptyDetail);
+            return CallbackShortcuts(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.f6): () =>
+                    _cyclePane(visible, 1),
+                const SingleActivator(LogicalKeyboardKey.f6, shift: true): () =>
+                    _cyclePane(visible, -1),
+                if (twoPanes && widget.detail != null)
+                  const SingleActivator(LogicalKeyboardKey.escape): () =>
+                      widget.onCloseDetail?.call(),
+              },
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _Pane(
+                    width: listW,
+                    contentWidth: twoPanes ? listW : total,
+                    contentAlignment: twoPanes
+                        ? AlignmentDirectional.centerStart
+                        : AlignmentDirectional.centerEnd,
+                    visible: listVisible,
+                    active: panes.showList,
+                    label: widget.listLabel,
+                    scope: _listScope,
+                    divider: twoPanes,
+                    child: widget.list,
+                  ),
+                  _Pane(
+                    width: detailW,
+                    contentWidth: twoPanes ? detailW : total,
+                    visible: detailVisible,
+                    active: panes.showDetail,
+                    label: widget.detailLabel,
+                    scope: _detailScope,
+                    divider: panes.showSupportingToggle,
+                    child: detail ?? const SizedBox(),
+                  ),
+                  _Pane(
+                    width: supportW,
+                    contentWidth: supportW,
+                    visible: panes.showSupportingToggle,
+                    active: panes.showSupportingToggle,
+                    label: widget.supportingLabel,
+                    scope: _supportScope,
+                    child: _supportingColumn(panes.showSupporting),
+                  ),
+                ],
+              ),
+            );
           },
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _Pane(
-                width: listW,
-                visible: panes.showList,
-                label: widget.listLabel,
-                scope: _listScope,
-                divider: twoPanes,
-                child: widget.list,
-              ),
-              _Pane(
-                width: detailW,
-                visible: panes.showDetail,
-                label: widget.detailLabel,
-                scope: _detailScope,
-                divider: panes.showSupportingToggle,
-                child: widget.detail ?? widget.emptyDetail ?? const SizedBox(),
-              ),
-              _Pane(
-                width: supportW,
-                visible: panes.showSupportingToggle,
-                label: widget.supportingLabel,
-                scope: _supportScope,
-                child: _supportingColumn(panes.showSupporting),
-              ),
-            ],
-          ),
         );
       },
     );
@@ -289,15 +353,28 @@ class _ListDetailLayoutState extends State<ListDetailLayout> {
 class _Pane extends StatelessWidget {
   const _Pane({
     required this.width,
+    required this.contentWidth,
     required this.visible,
+    required this.active,
     required this.child,
     required this.scope,
+    this.contentAlignment = AlignmentDirectional.centerStart,
     this.divider = false,
     this.label,
   });
 
   final double width;
+
+  /// Width the child is laid out at; larger than [width] while the pane
+  /// slides, so the child keeps its size and is clipped instead of squeezed.
+  final double contentWidth;
+  final AlignmentGeometry contentAlignment;
+
+  /// Painted (not offstage). During a slide both single-pane slots paint.
   final bool visible;
+
+  /// In the focus and semantics order; false for the pane sliding away.
+  final bool active;
   final bool divider;
   final Widget child;
   final FocusScopeNode scope;
@@ -322,17 +399,29 @@ class _Pane extends StatelessWidget {
         child: child,
       ),
     );
+    // Always wrapped (see above): the same widgets at every width.
+    final sized = ClipRect(
+      child: OverflowBox(
+        alignment: contentAlignment,
+        minWidth: contentWidth,
+        maxWidth: contentWidth,
+        child: content,
+      ),
+    );
     return SizedBox(
       width: width,
       child: Offstage(
         offstage: !visible,
         child: TickerMode(
           enabled: visible,
-          child: ExcludeFocus(
-            excluding: !visible,
-            child: FocusScope(
-              node: scope,
-              child: FocusTraversalGroup(child: content),
+          child: ExcludeSemantics(
+            excluding: !active,
+            child: ExcludeFocus(
+              excluding: !active,
+              child: FocusScope(
+                node: scope,
+                child: FocusTraversalGroup(child: sized),
+              ),
             ),
           ),
         ),

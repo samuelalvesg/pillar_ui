@@ -114,5 +114,6 @@ ListDetailLayout(
 ```
 
 - Below 840 dp: one pane (the detail when given, else the list). From 840 dp: list (360 dp) beside the detail (at least 480 dp); from 1600 dp an optional collapsible `supporting` pane.
+- On one pane the detail slides in from the end edge (280 ms) and Back slides it out; with reduced motion it is a cut. Focus moves to the detail on open and returns to the list row that had it on Back.
 - One widget tree: hidden panes stay built, so scroll and typed text survive a resize and Back restores the list as it was.
 - F6 / Shift+F6 move focus between panes; each pane is a labelled group.

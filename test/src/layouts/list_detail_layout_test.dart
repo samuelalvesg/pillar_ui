@@ -296,9 +296,72 @@ void keyboardAndStateTests() {
       scroll.jumpTo(600);
       await t.pump();
       await t.pumpWidget(host(500, scroll: scroll));
+      await t.pumpAndSettle();
       expect(find.byKey(const Key('dbtn')).hitTestable(), findsOneWidget);
       await t.pumpWidget(host(500, hasDetail: false, scroll: scroll));
+      await t.pumpAndSettle();
       expect(scroll.offset, 600);
+    });
+
+    testWidgets('compact: the detail slides in from the end edge', (t) async {
+      size(t, 500);
+      await t.pumpWidget(host(500, hasDetail: false));
+      expect(find.byKey(const Key('dbtn')), findsNothing);
+      await t.pumpWidget(host(500));
+      await t.pump(const Duration(milliseconds: 140));
+      final mid = t.getTopLeft(find.byKey(const Key('dbtn'))).dx;
+      // Halfway: both panes paint and the detail has not arrived yet.
+      expect(find.byKey(const Key('row0')), findsOneWidget);
+      await t.pumpAndSettle();
+      final settled = t.getTopLeft(find.byKey(const Key('dbtn'))).dx;
+      expect(mid, greaterThan(settled));
+      expect(mid, lessThan(settled + 500));
+      expect(find.byKey(const Key('row0')), findsNothing);
+
+      await t.pumpWidget(host(500, hasDetail: false));
+      await t.pump(const Duration(milliseconds: 140));
+      expect(find.byKey(const Key('dbtn')), findsOneWidget);
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('dbtn')), findsNothing);
+    });
+
+    testWidgets('compact: reduced motion cuts instead of sliding', (t) async {
+      t.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      size(t, 500);
+      await t.pumpWidget(host(500, hasDetail: false));
+      await t.pumpWidget(host(500));
+      await t.pump();
+      expect(find.byKey(const Key('dbtn')).hitTestable(), findsOneWidget);
+      expect(find.byKey(const Key('row0')), findsNothing);
+      final cut = t.getTopLeft(find.byKey(const Key('dbtn'))).dx;
+      await t.pumpAndSettle();
+      expect(t.getTopLeft(find.byKey(const Key('dbtn'))).dx, cut);
+    });
+
+    testWidgets('compact: focus goes to the detail and back to the row', (
+      t,
+    ) async {
+      size(t, 500);
+      await t.pumpWidget(host(500, hasDetail: false));
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      Key? focusedRow() => FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<ListTile>()
+          ?.key;
+      expect(focusedRow(), const Key('row0'));
+
+      await t.pumpWidget(host(500));
+      await t.pumpAndSettle();
+      final primary = FocusManager.instance.primaryFocus!;
+      expect(
+        primary.context!.findAncestorWidgetOfExactType<TextButton>()?.key,
+        const Key('dbtn'),
+      );
+
+      await t.pumpWidget(host(500, hasDetail: false));
+      await t.pumpAndSettle();
+      expect(focusedRow(), const Key('row0'));
     });
 
     testWidgets('detail never gets less than minDetailWidth', (t) async {
