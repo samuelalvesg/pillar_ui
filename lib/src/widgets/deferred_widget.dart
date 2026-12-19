@@ -63,7 +63,13 @@ class _DeferredWidgetState extends State<DeferredWidget> {
     _future = widget.loader();
   }
 
-  void _retry() => setState(() => _future = widget.loader());
+  void _retry() {
+    // Block body: an arrow `=> _future = ...` would hand the Future back to
+    // setState, which asserts.
+    setState(() {
+      _future = widget.loader();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {

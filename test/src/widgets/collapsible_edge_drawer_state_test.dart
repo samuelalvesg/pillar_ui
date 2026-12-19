@@ -53,6 +53,12 @@ class _HostState extends State<_Host> {
   }
 }
 
+// `find.byTooltip` only knows the framework `Tooltip`; material_ui ships its
+// own class, and with `excludeFromSemantics` set it matches nothing.
+final _toggle = find.byWidgetPredicate(
+  (w) => w is Tooltip && w.message == 'Toggle panel',
+);
+
 void main() {
   group('CollapsibleEdgeDrawer keeps the child state', () {
     testWidgets('typed text survives a close and reopen', (tester) async {
@@ -63,9 +69,9 @@ void main() {
       await tester.pumpWidget(_Host(controller: controller, scroll: scroll));
 
       await tester.enterText(find.byType(TextField), 'draft note');
-      await tester.tap(find.byTooltip('Toggle panel'));
+      await tester.tap(_toggle);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Toggle panel'));
+      await tester.tap(_toggle);
       await tester.pumpAndSettle();
 
       expect(controller.text, 'draft note');
@@ -81,9 +87,9 @@ void main() {
 
       scroll.jumpTo(400);
       await tester.pump();
-      await tester.tap(find.byTooltip('Toggle panel'));
+      await tester.tap(_toggle);
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Toggle panel'));
+      await tester.tap(_toggle);
       await tester.pumpAndSettle();
 
       expect(scroll.offset, 400);
