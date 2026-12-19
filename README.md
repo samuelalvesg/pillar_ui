@@ -96,3 +96,23 @@ import 'package:pillar_ui/pillar_ui.dart';
 ## Licença
 
 [MIT](LICENSE).
+
+## ListDetailLayout
+
+List and detail panes that follow the width the layout gets (not the device).
+The route decides the open detail; the caller never checks the width.
+
+```dart
+ListDetailLayout(
+  listLabel: 'Pessoas',
+  detailLabel: 'Detalhe da pessoa',
+  list: PeopleList(selectedId: id),            // highlights the selected row
+  detail: id == null ? null : PersonPage(id),  // from the route
+  emptyDetail: const Text('Escolha uma pessoa na lista.'),
+  onCloseDetail: () => context.go('/people'),  // Esc on wide windows
+)
+```
+
+- Below 840 dp: one pane (the detail when given, else the list). From 840 dp: list (360 dp) beside the detail (at least 480 dp); from 1600 dp an optional collapsible `supporting` pane.
+- One widget tree: hidden panes stay built, so scroll and typed text survive a resize and Back restores the list as it was.
+- F6 / Shift+F6 move focus between panes; each pane is a labelled group.

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pillar_ui/pillar_ui.dart';
 
@@ -37,6 +38,7 @@ Future<void> _pump(
 }
 
 void main() {
+  keyboardAndStateTests();
   group('decidePanes', () {
     PaneLayout p(
       WindowClass c, {
@@ -185,6 +187,126 @@ void main() {
     testWidgets('no toggle below 1600', (t) async {
       await _pump(t, 1599, supporting: true);
       expect(find.byTooltip('Recolher painel'), findsNothing);
+    });
+  });
+}
+
+// Phase 0 additions: keyboard, semantics, back/scroll, min detail width.
+void keyboardAndStateTests() {
+  Widget host(
+    double width, {
+    bool hasDetail = true,
+    VoidCallback? onClose,
+    double listWidth = 360,
+    ScrollController? scroll,
+  }) {
+    return MaterialApp(
+      home: Scaffold(
+        body: ListDetailLayout(
+          listLabel: 'Lista',
+          detailLabel: 'Detalhe',
+          listWidth: listWidth,
+          onCloseDetail: onClose,
+          list: ListView(
+            controller: scroll,
+            children: [
+              for (var i = 0; i < 60; i++)
+                ListTile(
+                  key: Key('row$i'),
+                  title: Text('Item $i'),
+                  onTap: () {},
+                ),
+            ],
+          ),
+          detail: hasDetail
+              ? Column(
+                  children: [
+                    TextButton(
+                      key: const Key('dbtn'),
+                      onPressed: () {},
+                      child: const Text('D'),
+                    ),
+                  ],
+                )
+              : null,
+          emptyDetail: const Text('Escolha um item'),
+        ),
+      ),
+    );
+  }
+
+  void size(WidgetTester t, double w) {
+    t.view.physicalSize = Size(w, 800);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+  }
+
+  group('phase 0 additions', () {
+    testWidgets('Escape calls onCloseDetail on wide, not on compact', (
+      t,
+    ) async {
+      var closed = 0;
+      size(t, 1000);
+      await t.pumpWidget(host(1000, onClose: () => closed++));
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      expect(closed, 1);
+      size(t, 500);
+      await t.pumpWidget(host(500, onClose: () => closed++));
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      expect(closed, 1);
+    });
+
+    testWidgets('F6 and Shift+F6 move focus between the panes', (t) async {
+      size(t, 1000);
+      await t.pumpWidget(host(1000));
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      final detailBtn = find.byKey(const Key('dbtn'));
+      bool inDetail() =>
+          Focus.of(t.element(detailBtn)).hasFocus ||
+          FocusScope.of(t.element(detailBtn)).hasFocus;
+      expect(inDetail(), isFalse);
+      await t.sendKeyEvent(LogicalKeyboardKey.f6);
+      await t.pump();
+      expect(inDetail(), isTrue);
+      await t.sendKeyDownEvent(LogicalKeyboardKey.shift);
+      await t.sendKeyEvent(LogicalKeyboardKey.f6);
+      await t.sendKeyUpEvent(LogicalKeyboardKey.shift);
+      await t.pump();
+      expect(inDetail(), isFalse);
+    });
+
+    testWidgets('panes expose their labels to screen readers', (t) async {
+      size(t, 1000);
+      final h = t.ensureSemantics();
+      await t.pumpWidget(host(1000));
+      expect(find.bySemanticsLabel('Lista'), findsOneWidget);
+      expect(find.bySemanticsLabel('Detalhe'), findsOneWidget);
+      h.dispose();
+    });
+
+    testWidgets('compact: list scroll survives open detail and back', (
+      t,
+    ) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      size(t, 500);
+      await t.pumpWidget(host(500, hasDetail: false, scroll: scroll));
+      scroll.jumpTo(600);
+      await t.pump();
+      await t.pumpWidget(host(500, scroll: scroll));
+      expect(find.byKey(const Key('dbtn')).hitTestable(), findsOneWidget);
+      await t.pumpWidget(host(500, hasDetail: false, scroll: scroll));
+      expect(scroll.offset, 600);
+    });
+
+    testWidgets('detail never gets less than minDetailWidth', (t) async {
+      size(t, 900);
+      await t.pumpWidget(host(900, listWidth: 600));
+      final list = t.getSize(find.byType(ListView));
+      expect(list.width, lessThanOrEqualTo(420));
+      expect(900 - list.width, greaterThanOrEqualTo(480));
     });
   });
 }

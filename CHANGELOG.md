@@ -21,7 +21,7 @@ The next tag is a prerelease, `v0.1.0-alpha.5`; it carries the **Breaking** chan
 
 * `floatingBarBottomMargin`: the gap (dp) between the floating or glass pill and the bottom of the safe area, per app. Set it once in `NavigationTheme(floatingBarBottomMargin: ...)` or per scaffold (`AdaptiveNavigationScaffold`, `ShellNavigationScaffold`, `ScrollableBottomNavBar`), where it wins over the theme. The default is `kPillNavBarBottomMargin` (16), so apps that pass nothing see no change. The pill stays above the system gesture inset, the margin counts in the bottom padding the content gets, and it hides and shows with the pill. The docked bar ignores it.
 * `WindowClass` and `windowClassFor(width)`: the Material window classes (compact below 600 dp, medium, expanded from 840, large from 1200, extra large from 1600).
-* `ListDetailLayout`: a list pane and a detail pane that follow the window class, with an optional supporting pane (extra large only, collapsible) and an `emptyDetail`. One widget tree at every width, so typed text and scroll survive a resize. `decidePanes` holds the per-class decision.
+* `ListDetailLayout`: a list pane and a detail pane that follow the window class, with an optional supporting pane (extra large only, collapsible) and an `emptyDetail`. One widget tree at every width, so typed text and scroll survive a resize. `decidePanes` holds the per-class decision. `listWidth` (360 dp) and `minDetailWidth` (480 dp) are project choices; `onCloseDetail` runs on Escape on wide windows; F6 / Shift+F6 move focus between panes; the pane dividers and labels are built in.
 * `kExpandedBreakpoint`, `kLargeBreakpoint` and `kExtraLargeBreakpoint` next to `kDefaultRailBreakpoint`.
 
 **Fix**
