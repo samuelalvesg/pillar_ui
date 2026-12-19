@@ -22,12 +22,13 @@ class _MouseDragScrollBehavior extends MaterialScrollBehavior {
 
 /// Barra de navegação inferior rolável horizontalmente - substitui o
 /// `NavigationBar` (Material 3) padrão, que divide a largura em partes
-/// iguais entre TODOS os itens e fica ilegível/cortado com muitas abas
-/// visíveis ao mesmo tempo (11 branches possíveis no shell principal,
-/// achado real 2026-07-27). Cada item usa só a largura que precisa
-/// (mínimo [_larguraItem]) e a barra rola se não couber tudo. Seleção
-/// marcada preenchendo o retângulo inteiro do item (quadrado sólido),
-/// não o indicador "pill" pequeno flutuante do `NavigationBar` padrão.
+/// iguais entre TODOS os itens. Pensada para 3 a 5 destinos: os scaffolds
+/// do pacote usam o rail quando há mais de `kMaxBottomBarItems` (a rolagem
+/// continua aqui só para fontes grandes e janelas muito estreitas). Cada
+/// item usa só a largura que precisa (mínimo [_larguraItem]) e a barra rola
+/// se não couber tudo. Seleção marcada preenchendo o retângulo inteiro do
+/// item (quadrado sólido), não o indicador "pill" pequeno flutuante do
+/// `NavigationBar` padrão.
 class ScrollableBottomNavBar extends StatefulWidget {
   const ScrollableBottomNavBar({
     super.key,
@@ -37,11 +38,13 @@ class ScrollableBottomNavBar extends StatefulWidget {
     this.leading,
     this.style = NavigationStyle.docked,
     this.blur = false,
+    this.floatingBarBottomMargin,
     double? barHeight,
     double? iconPadding,
     double? labelGap,
     double? labelFontSize,
-  }) : barHeight =
+  }) : assert(floatingBarBottomMargin == null || floatingBarBottomMargin >= 0),
+       barHeight =
            barHeight ??
            (style == NavigationStyle.docked
                ? _alturaBarraDefault
@@ -66,6 +69,11 @@ class ScrollableBottomNavBar extends StatefulWidget {
 
   /// Only applies to the floating style.
   final bool blur;
+
+  /// Gap (dp) between the floating or glass pill and the bottom of the safe
+  /// area; `null` follows [NavigationTheme.floatingBarBottomMargin]. The
+  /// docked bar ignores it.
+  final double? floatingBarBottomMargin;
 
   /// Altura total da barra - default [_alturaBarraDefault]. Reduzir
   /// diminui proporcionalmente o espaço em branco acima do ícone/abaixo
@@ -132,12 +140,31 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
 
   late double _altura = widget.barHeight;
 
-  /// Grows the bar with the user's text scale so the label never clips
-  /// (the extra is the label's own growth).
+  /// Grows the bar with the user's text scale so the label never clips. The
+  /// extra is the growth of the label's line, which is taller than its font
+  /// size: growing by the font size alone overflows at large scales.
   double _alturaEfetiva(BuildContext context) {
-    final base = widget.labelFontSize;
-    return widget.barHeight +
-        (MediaQuery.textScalerOf(context).scale(base) - base);
+    final scaler = MediaQuery.textScalerOf(context);
+    final growth =
+        _labelLineHeight(context, scaler) -
+        _labelLineHeight(context, TextScaler.noScaling);
+    return widget.barHeight + (growth > 0 ? growth : 0);
+  }
+
+  /// The surface's [Material] gives the label `bodyMedium`; the label only
+  /// overrides the font size.
+  double _labelLineHeight(BuildContext context, TextScaler scaler) {
+    final style = (Theme.of(context).textTheme.bodyMedium ?? const TextStyle())
+        .copyWith(fontSize: widget.labelFontSize);
+    final painter = TextPainter(
+      text: TextSpan(text: 'Ag', style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final height = painter.height;
+    painter.dispose();
+    return height;
   }
 
   @override
@@ -278,28 +305,49 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
         child: SafeArea(top: false, child: child),
       );
     }
+    final bottomMargin =
+        widget.floatingBarBottomMargin ??
+        NavigationTheme.of(context).floatingBarBottomMargin;
+    // The margin is inside the bar's own height, so the floating slot hands
+    // it to the body as bottom padding and hides it with the pill.
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
+        padding: EdgeInsets.fromLTRB(
           kPillNavBarSideMargin,
           0,
           kPillNavBarSideMargin,
-          kPillNavBarBottomMargin,
+          bottomMargin,
         ),
-        child: FloatingNavSurface(
-          blur: widget.blur,
-          glass: widget.style == NavigationStyle.glass,
-          // Half the height or more: the ends are round.
-          borderRadius: const BorderRadius.all(Radius.circular(999)),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: kPillNavBarInset),
-            child: child,
+        // The pill hugs its destinations, centred; the window width still
+        // caps it, and then the layout above drops labels or scrolls.
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: _pillWidth),
+            child: FloatingNavSurface(
+              blur: widget.blur,
+              glass: widget.style == NavigationStyle.glass,
+              // Half the height or more: the ends are round.
+              borderRadius: const BorderRadius.all(Radius.circular(999)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: kPillNavBarInset,
+                ),
+                child: child,
+              ),
+            ),
           ),
         ),
       ),
     );
   }
+
+  /// Every destination (and the leading slot) at the labelled item width.
+  double get _pillWidth =>
+      (widget.items.length + (widget.leading != null ? 1 : 0)) *
+          ScrollableBottomNavBar._larguraItem +
+      2 * kPillNavBarInset;
 
   Widget _buildLeading() => SizedBox(
     width: ScrollableBottomNavBar._larguraItem,
@@ -387,7 +435,8 @@ class _ScrollableBottomNavBarState extends State<ScrollableBottomNavBar> {
           child: InkWell(
             onTap: onTap,
             child: Semantics(
-              label: mostrarTexto ? null : item.label,
+              label: navItemSemanticLabel(item),
+              excludeSemantics: true,
               child: conteudo,
             ),
           ),

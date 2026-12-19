@@ -27,6 +27,7 @@ export './src/themes/app_text_theme.dart';
 export './src/themes/app_spacing.dart';
 export './src/themes/app_motion.dart';
 export './src/themes/status_colors.dart';
+export './src/themes/destructive_button_style.dart';
 
 export './src/widgets/deferred_widget.dart';
 export './src/widgets/error_container_widget.dart';
@@ -46,9 +47,10 @@ export './src/layouts/navigation_style.dart'
         floatingNavAccent,
         glassNavAccent,
         kBlurredNavOpacity,
+        kFloatingRailShadowOpacityDark,
+        kFloatingRailShadowOpacityLight,
+        kFloatingRailShadowWidth,
         kFloatingRailInset,
-        kFloatingRailMargin,
-        kFloatingRailRadius,
         GlassNavColors,
         GlassNavTone,
         kPillNavBarBottomMargin,

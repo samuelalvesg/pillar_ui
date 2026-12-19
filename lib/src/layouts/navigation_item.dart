@@ -43,11 +43,27 @@ class AdaptiveNavigationItem {
     required this.screen,
     this.badgeCount = 0,
     this.selectedIcon,
+    this.badgeSemanticsLabel,
   });
+
+  /// Spoken form of [badgeCount], for example `(n) => '$n não lidas'`. `null`
+  /// uses the English pattern "3 unread". Supply it so the badge is announced
+  /// in the app's language.
+  final String Function(int count)? badgeSemanticsLabel;
 
   /// Shown while the destination is selected, usually the filled form of an
   /// outlined [icon]. `null` keeps [icon] in both states.
   final IconData? selectedIcon;
+}
+
+/// Screen-reader name of [item]: its label, plus the badge count when there
+/// is one ("Notifications, 3 unread").
+String navItemSemanticLabel(AdaptiveNavigationItem item) {
+  if (item.badgeCount <= 0) return item.label;
+  final count =
+      item.badgeSemanticsLabel?.call(item.badgeCount) ??
+      '${item.badgeCount} unread';
+  return '${item.label}, $count';
 }
 
 /// Ícone do item com o badge de [AdaptiveNavigationItem.badgeCount] quando
@@ -61,5 +77,8 @@ Widget navItemIcon(
   final data = selected ? item.selectedIcon ?? item.icon : item.icon;
   final icone = Icon(data, color: cor);
   if (item.badgeCount <= 0) return icone;
-  return Badge.count(count: item.badgeCount, child: icone);
+  // The count is spoken through [navItemSemanticLabel], not by the badge.
+  return ExcludeSemantics(
+    child: Badge.count(count: item.badgeCount, child: icone),
+  );
 }

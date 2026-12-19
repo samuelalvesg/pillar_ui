@@ -1,10 +1,57 @@
 ## Unreleased
 
+The next tag is a prerelease, `v0.1.0-alpha.5`; it carries the **Breaking** changes below.
+
+**Visible behaviour change**
+
+* The floating and glass bottom bars are as wide as their destinations (84 dp each, plus the inner padding), centred, so 2 or 3 destinations make a small pill; the window margins still cap the width, and then labels drop or the bar scrolls as before. `kPillNavBarHeight` is 48 (was 56), the Material touch target.
+* With `floating` and `glass`, the content runs behind the bottom bar (`extendBody`), so only the pill is drawn and the area beside it shows the content, with or without blur. Scrollables get the bar's height as bottom padding, so the last item still scrolls clear of it. Hiding the bar (`bottomBarVisible: false`) or switching to the rail runs in two halves of the scaffold's motion duration (300 ms in `AdaptiveNavigationScaffold`, 280 ms in `ShellNavigationScaffold`, the same totals as before): first the pill slides down and fades while the content stays put, then the content's bottom padding shrinks gradually to zero, so a list at its end eases down instead of jumping. Showing runs the same steps backwards, and a flip midway reverses from where it is. While hidden or leaving, the pill takes no taps, focus or screen-reader focus. With reduced motion both steps are a cut. `docked` is unchanged.
+* The bottom bar grows with large text by the label's real line height, not its font size, so the label no longer overflows at text scale 3.0.
+* The floating and glass rails are attached to the window edge again, full height and square, with no margin and no border. The floating rail keeps its colours and the content starts right at its edge; a soft shade, 8 dp wide, is drawn over the content's leading edge (mirrored in right-to-left, ignored by touch and screen readers), stronger on dark themes (`kFloatingRailShadowWidth`, `kFloatingRailShadowOpacityLight`, `kFloatingRailShadowOpacityDark`, exported). The glass rail has no shade.
+* Navigation bars and rails (solid and glass, light and dark) no longer draw a border; the surface, shadow and blur are unchanged. This replaces the softer dark borders and `kSolidDarkNavBorderOpacity` / `kDarkGlassBorderOpacity` (removed).
+* The jump shortcuts (`modifier`+1..9) default to `Control` on macOS, where `Option`+digit types symbols in text fields; every other platform keeps `Alt`. `shortcutModifier` is now nullable: `null` (the default) picks the platform modifier, an explicit value still wins. `enableKeyboardShortcuts: false` still turns them off.
+* Web: the destinations cycle with `Alt+]` (next) and `Alt+[` (previous). This replaces the earlier `Alt+ArrowRight` / `Alt+ArrowLeft` on web, which are the browser's Forward and Back keys; no Alt+Arrow is bound on web. Native platforms cycle with `Alt+ArrowRight` / `Alt+ArrowLeft` and keep `Ctrl+Tab` / `Ctrl+Shift+Tab`. `enableKeyboardShortcuts: false` still turns every shortcut off.
+* With more than 5 destinations (`kMaxBottomBarItems`) both scaffolds use the rail even on a compact width, instead of the scrolling bottom bar. 3 to 5 destinations keep the bottom bar. To keep the old bar, pass at most 5 items.
+* `CollapsibleEdgeDrawer` keeps its child mounted when closed: scroll position, typed text and controllers survive a toggle. The closed child is excluded from semantics, focus and touch. Content that relied on being rebuilt on open must now reset itself.
+* `AdaptiveNavigationScaffold` with an empty `items` renders a bare frame (app bar, empty body, floating action button) in every build mode, never a `RangeError` or an assertion. With a non-empty `items`, debug builds still assert that `currentIndex` is in range.
+* `ShellNavigationScaffold` with an empty `items` renders an empty body; with an out-of-range `currentIndex` it keeps the navigation and shows an empty body. Neither throws.
+* Screen readers announce the badge count with the destination ("Notifications, 3 unread"), in the bar and the rail. `AdaptiveNavigationItem.badgeSemanticsLabel` (optional, `String Function(int)`) localises the count; without it the English pattern "N unread" is used.
+
 **New (additive)**
 
+* `floatingBarBottomMargin`: the gap (dp) between the floating or glass pill and the bottom of the safe area, per app. Set it once in `NavigationTheme(floatingBarBottomMargin: ...)` or per scaffold (`AdaptiveNavigationScaffold`, `ShellNavigationScaffold`, `ScrollableBottomNavBar`), where it wins over the theme. The default is `kPillNavBarBottomMargin` (16), so apps that pass nothing see no change. The pill stays above the system gesture inset, the margin counts in the bottom padding the content gets, and it hides and shows with the pill. The docked bar ignores it.
 * `WindowClass` and `windowClassFor(width)`: the Material window classes (compact below 600 dp, medium, expanded from 840, large from 1200, extra large from 1600).
 * `ListDetailLayout`: a list pane and a detail pane that follow the window class, with an optional supporting pane (extra large only, collapsible) and an `emptyDetail`. One widget tree at every width, so typed text and scroll survive a resize. `decidePanes` holds the per-class decision.
 * `kExpandedBreakpoint`, `kLargeBreakpoint` and `kExtraLargeBreakpoint` next to `kDefaultRailBreakpoint`.
+
+**Fix**
+
+* With a system bottom inset (gesture bar, home indicator), the content no longer loses its bottom padding when the bottom bar is hidden (`bottomBarVisible: false`, any style) or the rail is showing (any style, both scaffolds). It got 0 and sat under the gesture area; it now gets the inset, and the floating bar's hide eases down to the inset instead of to 0; with `docked` the inset eases in as the bar collapses, so the content moves gradually both ways. In those states the body runs to the window bottom with the inset as padding, also with `docked`. With no inset nothing changes, and a shown docked bar keeps the body above it with no padding, as before.
+
+**Breaking**
+
+* `kFloatingRailMargin` and `kFloatingRailRadius` are removed: the floating rail has neither any more. Code that used them for its own surfaces can use `0` and `BorderRadius.zero`.
+* `pubspec.yaml` now requires `flutter: ">=3.50.0"` (it said `>=1.17.0`; the package already needs `material_ui`, which ships with Flutter 3.50). Apps on older Flutter fail at `pub get` instead of at compile time.
+* `DeferredWidget` no longer runs `builder` when `loader` throws: it shows an `ErrorContainerWidget` with a retry that re-runs `loader`. It has three new required parameters: `loadingLabel` (spoken name of the spinner), `errorMessage` and `retryLabel`. Migrate by passing the three texts, in your app's language, wherever `DeferredWidget(...)` is built.
+* `CollapsibleEdgeDrawer.toggleTooltip` is now a required `String` (it defaulted to `null`, which left the edge tab without a spoken name). Migrate by passing `toggleTooltip: '<your label>'`.
+## 0.1.0-alpha.4
+
+**Visible behaviour change**
+
+* With `AppTheme.light/dark`, every `FloatingActionButton` is a pill: the regular, small and large ones become circles (they were rounded squares) and the extended one gets round ends. A `shape` passed to the widget still wins. Colours and sizes do not change.
+* With `AppTheme.light/dark`, dialogs are 280 to 560 dp wide (`dialogTheme.constraints`). A `constraints` passed to the dialog still wins, and an app that replaces `dialogTheme` loses the limit. `Dialog.fullscreen` still fills the window.
+  * `AlertDialog`, `SimpleDialog` and `Dialog` with wider content are now cut to 560 dp and grow taller; check dialogs with fixed-width content.
+  * The calendar mode of `showDateRangePicker` no longer fills a window wider than 560 dp: it is centred, and a tap beside it closes it without a result.
+  * The date, time and range pickers that were wider than 560 dp (landscape or large text) are narrower; in some of them the time dial gets smaller.
+* With `AppTheme.light/dark`, `SearchBar` and the docked search view are at most 720 dp wide (Flutter's bar stopped at 800 and its view had no maximum); the 360 dp minimum is the Flutter one, and a narrower parent, such as a 320 dp phone, still wins. A parent that forces the width, such as a stretched column or a list, keeps a full-width bar; under it the docked view is 720 dp, aligned with the start of the bar. The full-screen search view does not change.
+
+Bottom sheets (640 dp), popup menus (112 to 280 dp), `MenuAnchor` menus and snack bars keep Flutter's defaults. Snack bars are not limited because `SnackBarThemeData.width` is one fixed width for every window and only works with the floating behaviour.
+
+**New (additive)**
+
+* `DestructiveButtonStyle.filled(context)`, `.text(context)` and `.outlined(context)`: the style of destructive actions on `colorScheme.error`/`onError`, to replace literal reds. The disabled state stays the Material one.
+
+Filled, tonal, outlined, text and elevated buttons are unchanged: Material 3 already draws them as pills.
 
 ## 0.1.0-alpha.3
 

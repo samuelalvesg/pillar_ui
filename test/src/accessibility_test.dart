@@ -178,7 +178,7 @@ void main() {
     Widget drawer({
       bool open = false,
       VoidCallback? onToggle,
-      String? tip = 'Toggle panel',
+      String tip = 'Toggle panel',
       bool noAnim = false,
     }) => _app(
       Scaffold(

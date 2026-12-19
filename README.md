@@ -31,16 +31,39 @@ mais de um app.
 ### Widgets (`lib/src/widgets/`)
 
 - **`ErrorContainerWidget`** - card de erro padronizado.
-- **`DeferredWidget`** - wrapper pra carregamento tardio de telas
+- **`DeferredWidget`** - wrapper pra carregamento tardio de telas (spinner com `loadingLabel`; falha mostra `errorMessage` com retry `retryLabel`)
   pesadas (`deferred as`), reduz o bundle inicial.
 
 ## Acessibilidade e teclado
 
 - O destino ativo é indicado só pela cor (ativo `onSurface`, inativo cinza), sem pílula; o leitor de tela recebe `selected`.
 - `Tab` percorre a barra inferior ou o rail, as setas movem o foco entre os destinos, `Enter` e `Espaço` ativam; o anel de foco aparece só na navegação por teclado.
-- `Ctrl+Tab` e `Ctrl+Shift+Tab` ciclam os destinos; `Alt+1` a `Alt+9` (ou `Ctrl+1` a `Ctrl+9` com `shortcutModifier: NavigationShortcutModifier.control`) pulam direto. `enableKeyboardShortcuts: false` desliga. O padrão é `Alt` porque os navegadores reservam `Ctrl+número`.
+- `Alt+]` e `Alt+[` ciclam os destinos na web (o navegador reserva `Alt+←`/`Alt+→` para voltar/avançar e `Ctrl+Tab` para as abas); nas plataformas nativas, `Alt+→`/`Alt+←` ou `Ctrl+Tab`/`Ctrl+Shift+Tab`; `Alt+1` a `Alt+9` (ou `Ctrl+1` a `Ctrl+9` com `shortcutModifier: NavigationShortcutModifier.control`) pulam direto. `enableKeyboardShortcuts: false` desliga. O padrão é `Alt` porque os navegadores reservam `Ctrl+número`; no macOS o padrão é `Control`, porque `Option+número` digita símbolos nos campos de texto.
 - Textos de tooltip e de ação (`toggleTooltip` do drawer, `retryLabel` do erro) vêm do app: o pacote não fixa idioma.
 - Com "reduzir movimento" ligado no sistema, as transições viram corte seco.
+
+## Navegação na 0.1.0-alpha.3
+
+A barra e o rail são flutuantes por padrão. O estilo se escolhe no tema, em um lugar só:
+
+| Estilo | Como escolher |
+|---|---|
+| Sólido, nas cores do tema (padrão): barra em pílula baixa sobre o conteúdo, da largura dos itens; rail preso à lateral, reto, com sombra leve do lado do conteúdo | nada a fazer |
+| Vidro com desfoque | `NavigationTheme(style: NavigationStyle.glass)` |
+| Preso à borda, como antes | `NavigationTheme(style: NavigationStyle.docked)` |
+
+```dart
+AppTheme.light(extensions: const [
+  NavigationTheme(style: NavigationStyle.docked),
+]);
+```
+
+- Esconder ou mostrar a barra flutuante (`bottomBarVisible`) muda aos poucos o espaço inferior que o conteúdo recebe (`MediaQuery.padding.bottom`). Isso muda as métricas de rolagem e pode mover a lista sozinha, por exemplo num texto curto parado no fim. Quem esconde a barra conforme a rolagem deve tratar como intenção do usuário só o arrasto (`ScrollUpdateNotification.dragDetails != null` ou `UserScrollNotification`), nunca uma mudança de métricas nem uma rolagem feita pelo app (`jumpTo`/`animateTo`, rolagem automática); senão a barra abre e fecha sozinha.
+- Distância da pílula até a borda de baixo: `NavigationTheme(floatingBarBottomMargin: 11)` vale para o app inteiro; `floatingBarBottomMargin` no scaffold vence o tema. O padrão é 16 (`kPillNavBarBottomMargin`), então quem não passa nada não vê mudança. A distância conta a partir da área segura (a pílula nunca entra na faixa de gestos do sistema), entra no espaço inferior que o conteúdo recebe e some junto com a barra. O estilo `docked` ignora.
+- Rótulos da barra inferior: até uns 12 caracteres. Cada destino tem 84 dp; um rótulo mais longo termina em reticências, e o nome completo continua no tooltip e no leitor de tela.
+- `AdaptiveNavigationItem.selectedIcon` define o ícone preenchido do destino selecionado.
+- `TopBannerHost` e `TopBannerController` mostram avisos no topo da tela.
+- O custo de quadro do desfoque não foi medido.
 
 ## Consumidores e o que muda na 0.1.0-alpha.2
 
@@ -63,7 +86,7 @@ dependencies:
   pillar_ui:
     git:
       url: https://github.com/samuelalvesg/pillar_ui.git
-      ref: v0.1.0-alpha.2   # tag SemVer (ver CHANGELOG.md); evite `main`, o pubspec.lock do app fixa o commit e fica velho
+      ref: v0.1.0-alpha.3   # tag SemVer (ver CHANGELOG.md); evite `main`, o pubspec.lock do app fixa o commit e fica velho
 ```
 
 ```dart

@@ -7,8 +7,9 @@ enum NavigationStyle {
   /// Attached to the window edge.
   docked,
 
-  /// A solid rounded surface with a margin around it, in the colours of the
-  /// theme. The bar is a low pill. This is the default.
+  /// A solid surface in the colours of the theme. The bar is a low pill over
+  /// the content, as wide as its destinations; the rail is attached to the
+  /// window edge, with a shadow on its content side. This is the default.
   floating,
 
   /// The same shape as a glass, with the content blurred behind the bar.
@@ -27,7 +28,10 @@ Color floatingNavAccent(ColorScheme scheme) =>
     : scheme.primary;
 
 /// The floating bar is a low pill: its height, margins and inner side padding.
-const kPillNavBarHeight = 56.0;
+/// 48 keeps the Material and WCAG touch target with the icon over the label.
+/// [kPillNavBarBottomMargin] is the default of
+/// [NavigationTheme.floatingBarBottomMargin].
+const kPillNavBarHeight = 48.0;
 const kPillNavBarSideMargin = 20.0;
 const kPillNavBarBottomMargin = 16.0;
 const kPillNavBarInset = 8.0;
@@ -54,7 +58,6 @@ class GlassNavColors {
     required this.surface,
     required this.inactive,
     required this.accent,
-    required this.border,
     required this.scheme,
   });
 
@@ -68,22 +71,21 @@ class GlassNavColors {
         surface: Colors.white.withValues(alpha: kLightGlassNavOpacity),
         inactive: const Color(0xB3000000),
         accent: scheme.onPrimaryContainer,
-        border: Colors.black.withValues(alpha: 0.08),
         scheme: scheme.copyWith(
           surfaceContainer: Colors.white,
           onSurface: Colors.black,
         ),
       );
     }
+    final darkScheme = ColorScheme.fromSeed(
+      seedColor: scheme.primary,
+      brightness: Brightness.dark,
+    ).copyWith(surfaceContainer: Colors.black, onSurface: Colors.white);
     return GlassNavColors._(
       surface: Colors.black.withValues(alpha: kGlassNavOpacity),
       inactive: kGlassNavInactive,
       accent: glassNavAccent(scheme),
-      border: Colors.white.withValues(alpha: 0.15),
-      scheme: ColorScheme.fromSeed(
-        seedColor: scheme.primary,
-        brightness: Brightness.dark,
-      ).copyWith(surfaceContainer: Colors.black, onSurface: Colors.white),
+      scheme: darkScheme,
     );
   }
 
@@ -91,7 +93,6 @@ class GlassNavColors {
   final Color surface;
   final Color inactive;
   final Color accent;
-  final Color border;
 
   /// Used inside the glass, so that focus and hover stay visible.
   final ColorScheme scheme;
@@ -141,9 +142,15 @@ class NavigationTheme extends ThemeExtension<NavigationTheme> {
     this.style = NavigationStyle.floating,
     this.blur = false,
     this.glassTone = GlassNavTone.dark,
-  });
+    this.floatingBarBottomMargin = kPillNavBarBottomMargin,
+  }) : assert(floatingBarBottomMargin >= 0);
 
   final NavigationStyle style;
+
+  /// Gap (dp) between the floating or glass pill and the bottom of the safe
+  /// area: the pill always stays above the system gesture inset. The docked
+  /// bar ignores it. A scaffold's `floatingBarBottomMargin` overrides it.
+  final double floatingBarBottomMargin;
 
   /// Only applies to [NavigationStyle.glass].
   final GlassNavTone glassTone;
@@ -160,27 +167,38 @@ class NavigationTheme extends ThemeExtension<NavigationTheme> {
     NavigationStyle? style,
     bool? blur,
     GlassNavTone? glassTone,
+    double? floatingBarBottomMargin,
   }) => NavigationTheme(
     style: style ?? this.style,
     blur: blur ?? this.blur,
     glassTone: glassTone ?? this.glassTone,
+    floatingBarBottomMargin:
+        floatingBarBottomMargin ?? this.floatingBarBottomMargin,
   );
 
   @override
-  NavigationTheme lerp(ThemeExtension<NavigationTheme>? other, double t) =>
-      other is NavigationTheme && t >= 0.5 ? other : this;
+  NavigationTheme lerp(ThemeExtension<NavigationTheme>? other, double t) {
+    if (other is! NavigationTheme) return this;
+    // Enums and the blur switch at the midpoint; the margin is a length and
+    // eases with the theme animation.
+    return (t >= 0.5 ? other : this).copyWith(
+      floatingBarBottomMargin: lerpDouble(
+        floatingBarBottomMargin,
+        other.floatingBarBottomMargin,
+        t,
+      ),
+    );
+  }
 }
 
 /// Margin around a floating bar or rail.
 const kFloatingNavMargin = 12.0;
 
-/// Space beside a floating rail for its shadow.
-const kFloatingNavShadowRoom = 8.0;
-
-/// The floating rail sits close to the window edges, with softer corners than
-/// the pill bar.
-const kFloatingRailMargin = 6.0;
-const kFloatingRailRadius = BorderRadius.all(Radius.circular(16));
+/// The shade a floating rail casts on the content: its width and its
+/// strongest opacity. Dark surfaces need a darker shade to show at all.
+const kFloatingRailShadowWidth = 8.0;
+const kFloatingRailShadowOpacityLight = 0.12;
+const kFloatingRailShadowOpacityDark = 0.28;
 
 /// Space inside the floating rail, above and below the items, for the glow of
 /// the selected one.
@@ -198,6 +216,7 @@ class FloatingNavSurface extends StatelessWidget {
     this.blur = false,
     this.glass = false,
     this.borderRadius = radius,
+    this.elevation = 3,
   });
 
   final Widget child;
@@ -209,6 +228,10 @@ class FloatingNavSurface extends StatelessWidget {
 
   static const radius = BorderRadius.all(Radius.circular(21));
 
+  /// Elevation of the solid surface. The glass and the blurred surface have
+  /// none.
+  final double elevation;
+
   Widget _glass(BuildContext context) {
     final colors = GlassNavColors.of(context);
     return ClipRRect(
@@ -217,10 +240,7 @@ class FloatingNavSurface extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
         child: Material(
           color: colors.surface,
-          shape: RoundedRectangleBorder(
-            borderRadius: borderRadius,
-            side: BorderSide(color: colors.border),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: borderRadius),
           clipBehavior: Clip.antiAlias,
           child: Theme(
             data: Theme.of(context).copyWith(colorScheme: colors.scheme),
@@ -238,11 +258,8 @@ class FloatingNavSurface extends StatelessWidget {
     final color = scheme.surfaceContainer;
     final surface = Material(
       color: blur ? color.withValues(alpha: kBlurredNavOpacity) : color,
-      elevation: blur ? 0 : 3,
-      shape: RoundedRectangleBorder(
-        borderRadius: borderRadius,
-        side: BorderSide(color: scheme.outlineVariant),
-      ),
+      elevation: blur ? 0 : elevation,
+      shape: RoundedRectangleBorder(borderRadius: borderRadius),
       clipBehavior: Clip.antiAlias,
       child: child,
     );
